@@ -69,7 +69,7 @@ function stageOf(o) {
     if (s === "PICKED_UP" || s === "SHIPPED") return "PICKED_UP";
     if (o.awb || o.trackingNumber) return "SHIPMENT_CREATED"; // legacy ACCEPTED orders bhi yahin aayenge
     if (o.parcel) return "PACKED";
-    if (s === "NEW" || !s) return "NEW";
+    if (s === "NEW" || s === "PLACED" || !s) return "NEW"; // checkout naye order ko PLACED status se save karta hai
     return "ACCEPTED"; // legacy: accepted par dimensions nahi bhari
 }
 
@@ -164,13 +164,101 @@ $("dimModal").addEventListener("click", (e) => { if (e.target === $("dimModal"))
 $("cxlModal").addEventListener("click", (e) => { if (e.target === $("cxlModal")) closeCxl(); });
 
 // =====================================================
+// MANUAL AWB (FShip dashboard se banayi shipment ka AWB yahan daalein)
+// =====================================================
+
+document.body.insertAdjacentHTML("beforeend", `
+<div class="modal-backdrop" id="awbModal"><div class="modal">
+  <h2>Enter AWB Manually</h2>
+  <p id="awbOrderLabel"></p>
+  <div class="ord-info">FShip dashboard se shipment banane ke baad jo AWB (waybill) number mile, wo yahan daalein. Customer ko tracking link aur confirmation message mil jayega.</div>
+  <label>AWB / Tracking number
+    <input id="awbNumber" type="text" maxlength="40" placeholder="e.g. FSPP0004452569" autocomplete="off">
+  </label>
+  <label>Courier name
+    <input id="awbCourier" type="text" maxlength="40" value="Fship" autocomplete="off">
+  </label>
+  <div class="modal-actions">
+    <button type="button" class="modal-close" id="awbCloseBtn">Close</button>
+    <button type="button" class="modal-confirm" id="awbSaveBtn">Save AWB</button>
+  </div>
+</div></div>`);
+
+const closeAwb = () => { current = null; $("awbModal").classList.remove("show"); };
+$("awbCloseBtn").addEventListener("click", closeAwb);
+$("awbModal").addEventListener("click", (e) => { if (e.target === $("awbModal")) closeAwb(); });
+
+function openAwbModal(o) {
+    current = o;
+    $("awbOrderLabel").textContent = `Order: ${o.orderId || o.firebaseId}`;
+    $("awbNumber").value = o.manualShipment ? (o.awb || o.trackingNumber || "") : "";
+    $("awbCourier").value = o.courier || "Fship";
+    $("awbModal").classList.add("show");
+    setTimeout(() => $("awbNumber").focus(), 50);
+}
+
+$("awbSaveBtn").addEventListener("click", async (e) => {
+    const o = current;
+    if (!o) return;
+
+    const awb = $("awbNumber").value.trim().replace(/\s+/g, "");
+    const courier = $("awbCourier").value.trim() || "Fship";
+
+    if (!/^[A-Za-z0-9\-_/]{5,40}$/.test(awb)) {
+        alert("Valid AWB number daalein (5 se 40 letters/numbers, bina space ke).");
+        return;
+    }
+
+    try {
+        await busy(e.target, "Saving...", async () => {
+            const fresh = await freshOrder(o);
+            const stage = stageOf(fresh);
+            const editing = stage === "SHIPMENT_CREATED" && fresh.manualShipment === true;
+
+            if (!isPaid(fresh)) throw new Error("Payment verified nahi hai.");
+            if (!editing && (fresh.awb || fresh.trackingNumber || fresh.fshipOrderId)) {
+                throw new Error("Is order ki shipment pehle se bani hui hai.");
+            }
+            if (!["NEW", "ACCEPTED", "PACKED", "SHIPMENT_CREATED"].includes(stage)) {
+                throw new Error("Is stage par AWB nahi badla ja sakta.");
+            }
+
+            const trackingUrl = TRACK_BASE_URL + encodeURIComponent(fresh.orderId || fresh.firebaseId);
+            const fields = {
+                awb,
+                trackingNumber: awb,
+                courier,
+                trackingUrl,
+                manualShipment: true,
+                orderStatus: "SHIPMENT_CREATED",
+                statusSource: "ADMIN_MANUAL",
+                pickupStatus: fresh.pickupStatus || "NOT_REQUESTED",
+                notificationType: "ORDER_CONFIRMED",
+                notificationTitle: "Order Confirmed",
+                notificationMessage: confirmMessage(fresh, awb, courier),
+                notificationCreatedAt: serverTimestamp(),
+                notificationSent: false
+            };
+            if (!editing) fields.shippingCreatedAt = serverTimestamp();
+            if (!fresh.acceptedAt) fields.acceptedAt = serverTimestamp();
+
+            await patchOrder(o, fields);
+        });
+        closeAwb();
+        await loadOrders();
+    } catch (err) {
+        alert("AWB save nahi hua:\n" + err.message);
+    }
+});
+
+// =====================================================
 // MESSAGES
 // =====================================================
 
-function confirmMessage(o, awb) {
+function confirmMessage(o, awb, courier = "Fship") {
     return `AYONIZA Order Confirmed ✅\n\nHi ${o.customerName || "Customer"},\n\n` +
         `Your order ${o.orderId} has been confirmed and shipment is created.\n\n` +
-        `Amount: ${money(o.total)}\nTracking ID: ${awb}\nCourier: Fship\n\n` +
+        `Amount: ${money(o.total)}\nTracking ID: ${awb}\nCourier: ${courier}\n\n` +
         `Track your order:\n${TRACK_BASE_URL + encodeURIComponent(o.orderId || o.firebaseId)}\n\n` +
         `Thank you for shopping with AYONIZA.`;
 }
@@ -230,9 +318,10 @@ function refundBlock(o) {
 
 function actionsFor(o, stage) {
     const paid = isPaid(o);
+    const manual = o.manualShipment === true;
     const awb = o.awb || o.trackingNumber;
     const awbBox = awb
-        ? `<div class="ord-info"><strong>AWB:</strong> ${esc(awb)} (${esc(o.courier || "Fship")})<br>
+        ? `<div class="ord-info"><strong>AWB:</strong> ${esc(awb)} (${esc(o.courier || "Fship")})${o.manualShipment ? " <span class=\"ord-pill\">Manual</span>" : ""}<br>
            <strong>Pickup:</strong> ${pickupPill(o)}
            ${o.lastTrackingStatus ? `<br><strong>Last tracking:</strong> ${esc(o.lastTrackingStatus)}` : ""}</div>`
         : "";
@@ -245,21 +334,31 @@ function actionsFor(o, stage) {
             return `${paid ? "" : `<div class="ord-warn">Payment ${esc(o.paymentStatus || "PENDING")} hai. Ye order paid order ki tarah process nahi hoga. Sirf cancel kar sakte hain.</div>`}
               <div class="admin-actions">
                 <button class="accept-btn" data-action="accept" ${paid ? "" : "disabled"}>Accept Order</button>
+                <button class="ord-btn" data-action="manualawb" ${paid ? "" : "disabled"}>Enter AWB (Manual)</button>
                 <button class="cancel-btn" data-action="cancel">Cancel Order</button>
               </div>`;
 
         case "ACCEPTED":
             return `<div class="admin-actions">
                 <button class="ord-btn primary" data-action="editdims">Enter Parcel Dimensions</button>
+                <button class="ord-btn" data-action="manualawb">Enter AWB (Manual)</button>
                 <button class="cancel-btn" data-action="cancel">Cancel Order</button></div>`;
 
         case "PACKED":
             return `${parcel}<div class="admin-actions">
                 <button class="accept-btn" data-action="ship">Ready to Ship</button>
                 <button class="ord-btn" data-action="editdims">Edit Dimensions</button>
+                <button class="ord-btn" data-action="manualawb">Enter AWB (Manual)</button>
                 <button class="cancel-btn" data-action="cancel">Cancel Order</button></div>`;
 
         case "SHIPMENT_CREATED":
+            if (manual) {
+                return `${awbBox}<div class="ord-info">Manual shipment hai. Label aur pickup FShip dashboard se karein.</div>
+                <div class="admin-actions">
+                <button class="ord-btn" data-action="manualawb">Edit AWB</button>
+                <button class="ord-btn primary" data-action="markpicked">Mark Picked Up</button>
+                <button class="cancel-btn" data-action="cancel">Cancel Order</button></div>`;
+            }
             return `${awbBox}<div class="admin-actions">
                 <button class="ord-btn primary" data-action="label">Print Label</button>
                 <button class="ord-btn" data-action="pickup" ${["REQUESTED", "SCHEDULED"].includes(o.pickupStatus) ? "disabled" : ""}>Request Pickup</button>
@@ -268,6 +367,11 @@ function actionsFor(o, stage) {
                 <button class="cancel-btn" data-action="cancel">Cancel Order</button></div>`;
 
         case "PICKED_UP":
+            if (manual) {
+                return `${awbBox}<div class="admin-actions">
+                <button class="ord-btn" data-action="markintransit">Mark In Transit</button>
+                <button class="ord-btn primary" data-action="markdelivered">Mark Delivered</button></div>`;
+            }
             return `${awbBox}<div class="admin-actions">
                 <button class="ord-btn primary" data-action="label">Print Label</button>
                 <button class="ord-btn" data-action="track">Check Tracking</button>
@@ -275,6 +379,10 @@ function actionsFor(o, stage) {
                 <button class="ord-btn" data-action="markdelivered">Mark Delivered</button></div>`;
 
         case "IN_TRANSIT":
+            if (manual) {
+                return `${awbBox}<div class="admin-actions">
+                <button class="ord-btn primary" data-action="markdelivered">Mark Delivered</button></div>`;
+            }
             return `${awbBox}<div class="admin-actions">
                 <button class="ord-btn" data-action="track">Check Tracking</button>
                 <button class="ord-btn" data-action="markdelivered">Mark Delivered</button></div>`;
@@ -436,7 +544,7 @@ $("dimSaveBtn").addEventListener("click", async (e) => {
 // =====================================================
 
 async function shipOrder(o, btn) {
-    await busy(btn, "Shipment creation is in progress...", async () => {
+    await busy(btn, "Shipment ban rahi hai...", async () => {
         const fresh = await freshOrder(o); // double click / stale UI se duplicate rokne ke liye
 
         if (fresh.awb || fresh.trackingNumber || fresh.fshipOrderId) {
@@ -505,7 +613,7 @@ async function shipOrder(o, btn) {
             });
         } catch (saveErr) {
             // Shipment FShip par ban chuki hai, isliye AWB kho na jaye.
-            alert(`IMPORTANT: FShip shipment created successfully (AWB: ${r.awb}) lekin Firestore save fail hua.\nAWB note kar lo aur dobara "Ready to Ship" mat dabana.\n\n${saveErr.message}`);
+            alert(`IMPORTANT: FShip shipment ban gayi (AWB: ${r.awb}) lekin Firestore save fail hua.\nAWB note kar lo aur dobara "Ready to Ship" mat dabana.\n\n${saveErr.message}`);
             throw saveErr;
         }
     });
@@ -641,6 +749,8 @@ $("cxlConfirmBtn").addEventListener("click", async (e) => {
     const note = $("cxlNote").value.trim();
     const reason = note ? `${reasonBase} — ${note}` : reasonBase;
 
+    let manualCancelAwb = "";
+
     try {
         await busy(e.target, "Cancelling...", async () => {
             const fresh = await freshOrder(o);
@@ -654,7 +764,9 @@ $("cxlConfirmBtn").addEventListener("click", async (e) => {
             // 1) Shipment bani hui hai to pehle FShip par cancel
             const awb = fresh.awb || fresh.trackingNumber;
             let shipmentCancelled = false;
-            if (awb) {
+            if (awb && fresh.manualShipment) {
+                manualCancelAwb = awb; // manual shipment: FShip dashboard se cancel karni hogi
+            } else if (awb) {
                 try {
                     await adminFetch("/fship/cancel", { awb, orderId: fresh.orderId, reason });
                     shipmentCancelled = true;
@@ -691,6 +803,9 @@ $("cxlConfirmBtn").addEventListener("click", async (e) => {
         });
         closeCxl();
         await loadOrders();
+        if (manualCancelAwb) {
+            alert(`Order cancel ho gaya. IMPORTANT: FShip dashboard me AWB ${manualCancelAwb} ko bhi manually cancel karna na bhoolein.`);
+        }
     } catch (err) {
         if (err.message !== "Cancel roka gaya.") alert("Cancel nahi hua:\n" + err.message);
     }
@@ -735,6 +850,7 @@ ordersContainer?.addEventListener("click", async (e) => {
             case "accept":
             case "editdims": openDimModal(o); break;
             case "cancel": openCancelModal(o); break;
+            case "manualawb": openAwbModal(o); break;
             case "ship": await shipOrder(o, btn); break;
             case "label": await printLabel(o, btn); break;
             case "pickup": await requestPickup(o, btn); break;
