@@ -426,30 +426,64 @@ if (form) {
   }
 
 
-  /* ================= FORGOT PASSWORD ================= */
+ 
+/* ================= FORGOT PASSWORD ================= */
 
-  if (forgotBtn) {
-    forgotBtn.addEventListener("click", async () => {
-      const email = form.email.value.trim();
+if (forgotBtn) {
+  forgotBtn.addEventListener("click", async (event) => {
+    event.preventDefault();
+    event.stopPropagation();
 
-      if (!email) {
-        showMessage("Enter your email first.");
-        return;
-      }
+    const emailField = form.querySelector('[name="email"]');
+    const email = emailField ? emailField.value.trim() : "";
 
-      try {
-        await sendPasswordResetEmail(auth, email);
-        showMessage("Password reset link sent to your email.", true);
-      } catch (error) {
-        console.error("Password reset error:", error);
-        showMessage(friendlyError(error.code));
-      }
-    });
-  }
+    if (!email) {
+      showMessage("Please enter your registered email address.");
+      if (emailField) emailField.focus();
+      return;
+    }
+
+    if (submitBtn) submitBtn.disabled = true;
+    forgotBtn.disabled = true;
+
+    try {
+      await sendPasswordResetEmail(auth, email);
+
+      showMessage(
+        "Password reset link sent! Please check your inbox and spam folder.",
+        true
+      );
+
+    } catch (error) {
+      console.error(
+        "Password reset error:",
+        error.code,
+        error.message
+      );
+
+      const resetErrors = {
+        "auth/invalid-email": "Please enter a valid email address.",
+        "auth/user-not-found": "No account found with this email.",
+        "auth/too-many-requests": "Too many requests. Please try again later.",
+        "auth/network-request-failed": "Network error. Please check your internet.",
+        "auth/unauthorized-domain": "Website domain is not authorized in Firebase.",
+        "auth/invalid-continue-uri": "Firebase password reset URL is invalid.",
+        "auth/operation-not-allowed": "Email/Password authentication is not enabled."
+      };
+
+      showMessage(
+        resetErrors[error.code] ||
+        "Unable to send reset email. Please check Firebase settings."
+      );
+
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+      forgotBtn.disabled = false;
+    }
+  });
 }
 
-
-/* ================= PURCHASE LOGIN PROTECTION ================= */
+  /* ================= PURCHASE LOGIN PROTECTION ================= */
 
 const PROTECTED = ".add-cart-btn, .product-button, #checkoutBtn";
 
