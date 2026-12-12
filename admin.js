@@ -215,6 +215,7 @@ $("awbSaveBtn").addEventListener("click", async (e) => {
             const stage = stageOf(fresh);
             const editing = stage === "SHIPMENT_CREATED" && fresh.manualShipment === true;
 
+            if (stage === "CANCELLED") throw new Error("Ye order cancel ho chuka hai (page refresh karein).");
             if (!isPaid(fresh)) throw new Error("Payment verified nahi hai.");
             if (!editing && (fresh.awb || fresh.trackingNumber || fresh.fshipOrderId)) {
                 throw new Error("Is order ki shipment pehle se bani hui hai.");
@@ -300,7 +301,7 @@ function pickupPill(o) {
 function refundBlock(o) {
     const st = o.refundStatus || (isPaid(o) ? "PENDING" : "NONE");
     const [text, cls] = REFUND_LABELS[st] || [st, ""];
-    let html = `<div class="ord-info"><strong>Cancel reason:</strong> ${esc(o.cancelReason || "—")}<br>
+    let html = `<div class="ord-info"><strong>Cancel reason:</strong> ${esc(o.cancelReason || "—")}${o.cancelledBy === "CUSTOMER" ? ' <span class="ord-pill">Customer ne cancel kiya</span>' : ""}<br>
         <strong>Refund:</strong> <span class="ord-pill ${cls}">${esc(text)}</span>`;
     if (o.razorpayRefundId) html += `<br><strong>Refund ID:</strong> ${esc(o.razorpayRefundId)}`;
     if (o.refundError) html += `<br><span style="color:#b42318">${esc(o.refundError)}</span>`;
@@ -521,6 +522,7 @@ $("dimSaveBtn").addEventListener("click", async (e) => {
     try {
         await busy(e.target, "Saving...", async () => {
             const fresh = await freshOrder(o);
+            if (stageOf(fresh) === "CANCELLED") throw new Error("Ye order cancel ho chuka hai (page refresh karein).");
             if (!isPaid(fresh)) throw new Error("Payment verified nahi hai. Order accept nahi ho sakta.");
             if (fresh.awb || fresh.trackingNumber) throw new Error("Shipment pehle se bani hui hai.");
 
@@ -546,6 +548,10 @@ $("dimSaveBtn").addEventListener("click", async (e) => {
 async function shipOrder(o, btn) {
     await busy(btn, "Shipment ban rahi hai...", async () => {
         const fresh = await freshOrder(o); // double click / stale UI se duplicate rokne ke liye
+
+        if (stageOf(fresh) === "CANCELLED") {
+            throw new Error("Ye order cancel ho chuka hai (customer ne cancel kiya ho sakta hai). Page refresh karein.");
+        }
 
         if (fresh.awb || fresh.trackingNumber || fresh.fshipOrderId) {
             throw new Error("Is order ki shipment pehle se bani hui hai.");
