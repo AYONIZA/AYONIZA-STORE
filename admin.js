@@ -1008,6 +1008,7 @@ function startEditProduct(p) {
     $("productDiscountInput").value = p.discount ?? 0;
     $("productStockInput").value = p.stock ?? 0;
     $("productImageInput").value = pImage(p);
+    showPhotoPreview(pImage(p));
     $("productDescriptionInput").value = p.description || "";
     $("productListedInput").checked = pListed(p);
     $("productFormTitle").textContent = "Edit Product";
@@ -1018,6 +1019,11 @@ function startEditProduct(p) {
 
 $("productForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
+
+    if (photoUploading) {
+        flash("productAdminMessage", "Photo upload ho rahi hai, thoda ruk kar dobara dabayein.", true);
+        return;
+    }
     const btn = $("productSubmitBtn");
     const editingId = $("editingProductId").value;
 
@@ -1060,6 +1066,161 @@ $("productForm")?.addEventListener("submit", async (e) => {
 });
 
 $("productCancelEditBtn")?.addEventListener("click", resetProductForm);
+
+// ---------- Product photo upload (Cloudinary, Worker se signature ke saath) ----------
+
+let photoUploading = false;
+
+const photoWrap = document.createElement("div");
+photoWrap.innerHTML = `
+  <div style="margin-top:8px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <input type="file" id="productPhotoFile" accept="image/jpeg,image/png,image/webp" style="flex:1;min-width:180px">
+    <img id="productPhotoPreview" alt="Preview" hidden
+      style="width:70px;height:70px;object-fit:cover;border-radius:8px;border:1px solid #ddd;background:#f5f5f5">
+  </div>
+  <div id="productPhotoStatus" style="font-size:12px;margin-top:6px;color:#666">
+    Computer/phone se photo chunein, ya upar URL/path daalein.
+  </div>`;
+
+const imageField = $("productImageInput")?.closest(".product-form-field");
+if (imageField) imageField.appendChild(photoWrap);
+
+function setPhotoStatus(text, kind = "") {
+    const el = $("productPhotoStatus");
+    if (!el) return;
+    el.textContent = text;
+    el.style.color = kind === "err" ? "#b42318" : kind === "ok" ? "#1c6b2b" : "#666";
+}
+
+function showPhotoPreview(src) {
+    const img = $("productPhotoPreview");
+    if (!img) return;
+    if (!src) { img.hidden = true; img.removeAttribute("src"); return; }
+    img.onerror = () => { img.hidden = true; };
+    img.onload = () => { img.hidden = false; };
+    img.src = src;
+}
+
+// Photo ko chhota karke (max 1200px, WEBP/JPEG) upload ke liye taiyar karta hai
+async function compressPhoto(file, maxSide = 1200) {
+    let bitmap;
+    try {
+        bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+    } catch {
+        throw new Error("Ye photo khul nahi paayi. JPG, PNG ya WEBP photo use karein.");
+    }
+
+    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+    const w = Math.max(1, Math.round(bitmap.width * scale));
+    const h = Math.max(1, Math.round(bitmap.height * scale));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(bitmap, 0, 0, w, h);
+
+    let blob = await new Promise((r) => canvas.toBlob(r, "image/webp", 0.85));
+    if (!blob || blob.type !== "image/webp") {
+        blob = await new Promise((r) => canvas.toBlob(r, "image/jpeg", 0.88));
+    }
+    if (!blob) throw new Error("Photo process nahi ho paayi.");
+    return blob;
+}
+
+async function uploadProductPhoto(file) {
+    const user = auth.currentUser;
+    if (!user) throw new Error("Admin session expire ho gayi. Dobara login karein.");
+
+    const blob = await compressPhoto(file);
+
+    if (blob.size > 5 * 1024 * 1024) {
+        throw new Error("Photo bahut badi hai. Koi chhoti photo chunein.");
+    }
+
+    // 1) Worker se upload ki permission (signature) lo
+    const token = await user.getIdToken();
+
+    const sigRes = await fetch(WORKER + "/admin/upload-signature", {
+        method: "POST",
+        headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json"
+        },
+        body: "{}"
+    });
+
+    const sig = await sigRes.json().catch(() => ({}));
+
+    if (!sigRes.ok || !sig.success) {
+        throw new Error(sig.message || "Upload ki permission nahi mili.");
+    }
+
+    // 2) Photo seedha Cloudinary par bhejo
+    const form = new FormData();
+    form.append("file", blob, "product." + (blob.type === "image/webp" ? "webp" : "jpg"));
+    form.append("api_key", sig.apiKey);
+    form.append("timestamp", String(sig.timestamp));
+    form.append("signature", sig.signature);
+    form.append("folder", sig.folder);
+    form.append("allowed_formats", sig.allowedFormats);
+
+    const upRes = await fetch(sig.uploadUrl, { method: "POST", body: form });
+    const up = await upRes.json().catch(() => ({}));
+
+    if (!upRes.ok || !up.secure_url) {
+        throw new Error(up?.error?.message || `Upload fail hua (HTTP ${upRes.status}).`);
+    }
+
+    return up.secure_url;
+}
+
+$("productPhotoFile")?.addEventListener("change", async (e) => {
+    const input = e.target;
+    const file = input.files && input.files[0];
+    if (!file) return;
+
+    if (!/^image\//.test(file.type)) {
+        setPhotoStatus("Sirf image file chunein (JPG, PNG, WEBP).", "err");
+        input.value = "";
+        return;
+    }
+    if (file.size > 20 * 1024 * 1024) {
+        setPhotoStatus("Photo 20 MB se badi hai. Chhoti photo chunein.", "err");
+        input.value = "";
+        return;
+    }
+
+    photoUploading = true;
+    setPhotoStatus("Photo upload ho rahi hai...");
+
+    try {
+        const url = await uploadProductPhoto(file);
+        $("productImageInput").value = url;
+        showPhotoPreview(url);
+        setPhotoStatus("Photo upload ho gayi. Ab product Save karein.", "ok");
+    } catch (err) {
+        console.error("Photo upload error:", err);
+        setPhotoStatus(err.message || "Upload nahi hua.", "err");
+    } finally {
+        photoUploading = false;
+        input.value = "";
+    }
+});
+
+$("productImageInput")?.addEventListener("input", (e) => {
+    showPhotoPreview(e.target.value.trim());
+});
+
+$("productForm")?.addEventListener("reset", () => {
+    setTimeout(() => {
+        showPhotoPreview("");
+        setPhotoStatus("Computer/phone se photo chunein, ya upar URL/path daalein.");
+    }, 0);
+});
 
 // ---------- Product list actions ----------
 
