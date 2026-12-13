@@ -1009,6 +1009,7 @@ function startEditProduct(p) {
     $("productStockInput").value = p.stock ?? 0;
     $("productImageInput").value = pImage(p);
     setProductImages(Array.isArray(p.images) && p.images.length ? p.images : [pImage(p)]);
+    fillProductDetailFields(p);
     $("productDescriptionInput").value = p.description || "";
     $("productListedInput").checked = pListed(p);
     $("productFormTitle").textContent = "Edit Product";
@@ -1035,6 +1036,9 @@ $("productForm")?.addEventListener("submit", async (e) => {
         stock: Math.max(0, Math.floor(Number($("productStockInput").value || 0))),
         image: $("productImageInput").value.trim(),
         images: collectProductImages(),
+        highlights: parseLinesText($("productHighlightsInput")?.value, 8, 120),
+        specs: parseSpecsText($("productSpecsInput")?.value).specs,
+        care: parseLinesText($("productCareInput")?.value, 8, 150),
         description: $("productDescriptionInput").value.trim(),
         listed: $("productListedInput").checked,
         updatedAt: serverTimestamp()
@@ -1042,6 +1046,13 @@ $("productForm")?.addEventListener("submit", async (e) => {
 
     if (!data.name || !Number.isFinite(data.price) || data.price < 0 || !data.image) {
         flash("productAdminMessage", "Name, valid price aur image zaroori hain.", true);
+        return;
+    }
+
+    const specCheck = parseSpecsText($("productSpecsInput")?.value);
+    if (specCheck.bad.length) {
+        flash("productAdminMessage",
+            `Specifications me "${specCheck.bad[0]}" line galat hai. Format: Naam: Value (beech me ':' zaroori hai).`, true);
         return;
     }
 
@@ -1315,6 +1326,109 @@ $("productForm")?.addEventListener("reset", () => {
         setPhotoStatus(PHOTO_HELP_TEXT);
     }, 0);
 });
+
+// ---------- Product details (features, specifications, care) ----------
+
+const SPEC_TEMPLATES = {
+    earrings: ["Material", "Finish / Plating", "Size (length)", "Weight", "Closure type", "Occasion", "In the box"],
+    bracelets: ["Material", "Finish / Plating", "Size / Fit", "Weight", "Closure type", "Occasion", "In the box"],
+    sets: ["Material", "Finish / Plating", "Set includes", "Necklace length", "Weight", "Occasion", "In the box"],
+    kamarbandh: ["Material", "Finish / Plating", "Length / Adjustable", "Weight", "Closure type", "Occasion", "In the box"],
+    necklaces: ["Material", "Finish / Plating", "Chain length", "Pendant size", "Weight", "Closure type", "Occasion", "In the box"],
+    hathphool: ["Material", "Finish / Plating", "Size / Fit", "Weight", "Occasion", "In the box"],
+    "hair-accessories": ["Material", "Finish / Plating", "Size", "Type", "Occasion", "In the box"],
+    anklets: ["Material", "Finish / Plating", "Length", "Weight", "Closure type", "Occasion", "In the box"],
+    rings: ["Material", "Finish / Plating", "Size", "Weight", "Adjustable", "Occasion", "In the box"]
+};
+
+// Har line ek item (bullet/dash hata deta hai)
+function parseLinesText(text, max, maxLen) {
+    return String(text || "")
+        .split(/\r?\n/)
+        .map((l) => l.replace(/^[\-•*\s]+/, "").trim())
+        .filter(Boolean)
+        .map((l) => l.slice(0, maxLen))
+        .slice(0, max);
+}
+
+// "Naam: Value" lines. Value khali ho to line chhod dete hain (template ki khali lines)
+function parseSpecsText(text) {
+    const specs = [];
+    const bad = [];
+
+    for (const raw of String(text || "").split(/\r?\n/)) {
+        const line = raw.trim();
+        if (!line) continue;
+
+        const i = line.indexOf(":");
+        if (i < 1) { bad.push(line.slice(0, 40)); continue; }
+
+        const label = line.slice(0, i).trim().slice(0, 40);
+        const value = line.slice(i + 1).trim().slice(0, 150);
+
+        if (!label || !value) continue;
+        specs.push({ label, value });
+    }
+
+    return { specs: specs.slice(0, 12), bad };
+}
+
+function fillProductDetailFields(p) {
+    const f = $("productHighlightsInput");
+    const sp = $("productSpecsInput");
+    const c = $("productCareInput");
+    if (!f || !sp || !c) return;
+
+    f.value = (Array.isArray(p.highlights) ? p.highlights : []).join("\n");
+    sp.value = (Array.isArray(p.specs) ? p.specs : [])
+        .filter((x) => x && x.label)
+        .map((x) => `${x.label}: ${x.value || ""}`)
+        .join("\n");
+    c.value = (Array.isArray(p.care) ? p.care : []).join("\n");
+}
+
+(function addProductDetailFields() {
+    const descField = $("productDescriptionInput")?.closest(".product-form-field");
+    if (!descField || $("productSpecsInput")) return;
+
+    const mk = (html) => {
+        const d = document.createElement("div");
+        d.className = "product-form-field full";
+        d.innerHTML = html;
+        return d;
+    };
+
+    const features = mk(`
+      <label for="productHighlightsInput">Key features (har line me ek)</label>
+      <textarea id="productHighlightsInput" rows="4"
+        placeholder="Anti-tarnish finish&#10;Skin-friendly&#10;Lightweight for daily wear"></textarea>`);
+
+    const specs = mk(`
+      <label for="productSpecsInput">Specifications (har line me <code>Naam: Value</code>)</label>
+      <textarea id="productSpecsInput" rows="7"
+        placeholder="Material: Stainless steel&#10;Finish: 18K gold plated&#10;Size (length): 3 cm&#10;Weight: 6 g&#10;In the box: 1 pair earrings"></textarea>
+      <div>
+        <button type="button" id="productSpecsTemplateBtn" class="modal-close" style="margin-top:6px">Category ke hisaab se template daalein</button>
+        <span style="font-size:12px;color:#666;margin-left:8px">Template me value khali chhodi line website par nahi dikhti.</span>
+      </div>`);
+
+    const care = mk(`
+      <label for="productCareInput">Care instructions (har line me ek)</label>
+      <textarea id="productCareInput" rows="4"
+        placeholder="Perfume aur paani se door rakhein&#10;Soft dry cloth se saaf karein&#10;Use ke baad airtight box me rakhein"></textarea>`);
+
+    descField.after(features, specs, care);
+
+    $("productSpecsTemplateBtn").addEventListener("click", () => {
+        const box = $("productSpecsInput");
+        const labels = SPEC_TEMPLATES[$("productCategoryInput")?.value] || SPEC_TEMPLATES.earrings;
+
+        if (box.value.trim() && !confirm("Purani lines hatakar template daalna hai?")) return;
+
+        box.value = labels.map((l) => `${l}: `).join("\n");
+        box.focus();
+    });
+})();
 
 // ---------- Product list actions ----------
 
