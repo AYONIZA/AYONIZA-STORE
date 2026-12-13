@@ -1008,7 +1008,7 @@ function startEditProduct(p) {
     $("productDiscountInput").value = p.discount ?? 0;
     $("productStockInput").value = p.stock ?? 0;
     $("productImageInput").value = pImage(p);
-    showPhotoPreview(pImage(p));
+    setProductImages(Array.isArray(p.images) && p.images.length ? p.images : [pImage(p)]);
     $("productDescriptionInput").value = p.description || "";
     $("productListedInput").checked = pListed(p);
     $("productFormTitle").textContent = "Edit Product";
@@ -1034,6 +1034,7 @@ $("productForm")?.addEventListener("submit", async (e) => {
         discount: Number($("productDiscountInput").value || 0),
         stock: Math.max(0, Math.floor(Number($("productStockInput").value || 0))),
         image: $("productImageInput").value.trim(),
+        images: collectProductImages(),
         description: $("productDescriptionInput").value.trim(),
         listed: $("productListedInput").checked,
         updatedAt: serverTimestamp()
@@ -1067,20 +1068,21 @@ $("productForm")?.addEventListener("submit", async (e) => {
 
 $("productCancelEditBtn")?.addEventListener("click", resetProductForm);
 
-// ---------- Product photo upload (Cloudinary, Worker se signature ke saath) ----------
+// ---------- Product photos (max 5): Cloudinary, Worker se signature ke saath ----------
+
+const MAX_PRODUCT_PHOTOS = 5;
+const PHOTO_HELP_TEXT = "Computer/phone se 5 tak photos chunein. Pehli photo \"Main\" hogi (shop me wahi dikhti hai).";
 
 let photoUploading = false;
+let productImages = [];   // is product ki saari photos ke URLs
 
 const photoWrap = document.createElement("div");
 photoWrap.innerHTML = `
-  <div style="margin-top:8px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-    <input type="file" id="productPhotoFile" accept="image/jpeg,image/png,image/webp" style="flex:1;min-width:180px">
-    <img id="productPhotoPreview" alt="Preview" hidden
-      style="width:70px;height:70px;object-fit:cover;border-radius:8px;border:1px solid #ddd;background:#f5f5f5">
+  <div style="margin-top:8px">
+    <input type="file" id="productPhotoFile" accept="image/jpeg,image/png,image/webp" multiple style="width:100%">
   </div>
-  <div id="productPhotoStatus" style="font-size:12px;margin-top:6px;color:#666">
-    Computer/phone se photo chunein, ya upar URL/path daalein.
-  </div>`;
+  <div id="productPhotoGrid" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"></div>
+  <div id="productPhotoStatus" style="font-size:12px;margin-top:6px;color:#666">${PHOTO_HELP_TEXT}</div>`;
 
 const imageField = $("productImageInput")?.closest(".product-form-field");
 if (imageField) imageField.appendChild(photoWrap);
@@ -1092,13 +1094,40 @@ function setPhotoStatus(text, kind = "") {
     el.style.color = kind === "err" ? "#b42318" : kind === "ok" ? "#1c6b2b" : "#666";
 }
 
-function showPhotoPreview(src) {
-    const img = $("productPhotoPreview");
-    if (!img) return;
-    if (!src) { img.hidden = true; img.removeAttribute("src"); return; }
-    img.onerror = () => { img.hidden = true; };
-    img.onload = () => { img.hidden = false; };
-    img.src = src;
+// Main (URL wali field) sabse pehle, baaki uske baad
+function collectProductImages() {
+    const main = ($("productImageInput")?.value || "").trim();
+    const rest = productImages.filter((u) => u && u !== main);
+    return (main ? [main, ...rest] : rest).slice(0, MAX_PRODUCT_PHOTOS);
+}
+
+function setProductImages(list) {
+    productImages = (Array.isArray(list) ? list : []).filter(Boolean).slice(0, MAX_PRODUCT_PHOTOS);
+    renderPhotoGrid();
+}
+
+function renderPhotoGrid() {
+    const grid = $("productPhotoGrid");
+    if (!grid) return;
+
+    const list = collectProductImages();
+
+    grid.innerHTML = list.map((url, i) => `
+      <div style="width:92px;text-align:center">
+        <div style="position:relative;width:92px;height:92px">
+          <img src="${esc(url)}" alt="Photo ${i + 1}"
+            style="width:100%;height:100%;object-fit:cover;border-radius:8px;border:2px solid ${i === 0 ? "#1c6b2b" : "#ddd"};background:#f5f5f5">
+          ${i === 0 ? `<span style="position:absolute;left:4px;bottom:4px;background:#1c6b2b;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:99px">Main</span>` : ""}
+          <button type="button" data-photo-remove="${i}" aria-label="Photo hatayein"
+            style="position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;border:0;background:#b42318;color:#fff;cursor:pointer;font-size:13px;line-height:1">×</button>
+        </div>
+        ${i === 0 ? "" : `<button type="button" data-photo-main="${i}"
+            style="margin-top:5px;border:0;background:#f2f2f2;border-radius:6px;padding:4px 6px;font-size:11px;cursor:pointer">Make main</button>`}
+      </div>`).join("");
+
+    const left = MAX_PRODUCT_PHOTOS - list.length;
+    const fileInput = $("productPhotoFile");
+    if (fileInput) fileInput.disabled = left <= 0;
 }
 
 // Photo ko chhota karke (max 1200px, WEBP/JPEG) upload ke liye taiyar karta hai
@@ -1180,45 +1209,110 @@ async function uploadProductPhoto(file) {
 
 $("productPhotoFile")?.addEventListener("change", async (e) => {
     const input = e.target;
-    const file = input.files && input.files[0];
-    if (!file) return;
+    const files = [...(input.files || [])];
+    input.value = "";
+    if (!files.length) return;
 
-    if (!/^image\//.test(file.type)) {
-        setPhotoStatus("Sirf image file chunein (JPG, PNG, WEBP).", "err");
-        input.value = "";
+    const slots = MAX_PRODUCT_PHOTOS - collectProductImages().length;
+
+    if (slots <= 0) {
+        setPhotoStatus(`Maximum ${MAX_PRODUCT_PHOTOS} photos hi laga sakte hain. Pehle koi photo hatayein.`, "err");
         return;
     }
-    if (file.size > 20 * 1024 * 1024) {
-        setPhotoStatus("Photo 20 MB se badi hai. Chhoti photo chunein.", "err");
-        input.value = "";
-        return;
-    }
+
+    const chosen = files.slice(0, slots);
+    const skipped = files.length - chosen.length;
 
     photoUploading = true;
-    setPhotoStatus("Photo upload ho rahi hai...");
+
+    let done = 0;
+    let failed = 0;
+    let lastError = "";
 
     try {
-        const url = await uploadProductPhoto(file);
-        $("productImageInput").value = url;
-        showPhotoPreview(url);
-        setPhotoStatus("Photo upload ho gayi. Ab product Save karein.", "ok");
-    } catch (err) {
-        console.error("Photo upload error:", err);
-        setPhotoStatus(err.message || "Upload nahi hua.", "err");
+        for (let i = 0; i < chosen.length; i++) {
+            const file = chosen[i];
+
+            if (!/^image\//.test(file.type)) { failed++; lastError = "Sirf image file chunein (JPG, PNG, WEBP)."; continue; }
+            if (file.size > 20 * 1024 * 1024) { failed++; lastError = "Photo 20 MB se badi hai."; continue; }
+
+            setPhotoStatus(`Photo ${i + 1} of ${chosen.length} upload ho rahi hai...`);
+
+            try {
+                const url = await uploadProductPhoto(file);
+                productImages.push(url);
+
+                // Pehli photo apne aap Main ban jaye
+                if (!$("productImageInput").value.trim()) {
+                    $("productImageInput").value = url;
+                }
+
+                done++;
+                renderPhotoGrid();
+            } catch (err) {
+                console.error("Photo upload error:", err);
+                failed++;
+                lastError = err.message || "Upload nahi hua.";
+            }
+        }
     } finally {
         photoUploading = false;
-        input.value = "";
+    }
+
+    if (failed && !done) {
+        setPhotoStatus(lastError || "Upload nahi hua.", "err");
+    } else if (failed || skipped) {
+        setPhotoStatus(
+            `${done} photo upload hui.` +
+            (failed ? ` ${failed} fail hui (${lastError}).` : "") +
+            (skipped ? ` ${skipped} photo skip hui (maximum ${MAX_PRODUCT_PHOTOS}).` : ""),
+            "err"
+        );
+    } else {
+        setPhotoStatus(`${done} photo upload ho gayi. Ab product Save karein.`, "ok");
     }
 });
 
-$("productImageInput")?.addEventListener("input", (e) => {
-    showPhotoPreview(e.target.value.trim());
+$("productPhotoGrid")?.addEventListener("click", (e) => {
+    const list = collectProductImages();
+
+    const rm = e.target.closest("[data-photo-remove]");
+    if (rm) {
+        const url = list[Number(rm.dataset.photoRemove)];
+        if (!url) return;
+
+        const wasMain = url === $("productImageInput").value.trim();
+        productImages = productImages.filter((u) => u !== url);
+
+        if (wasMain) {
+            const next = productImages[0] || "";
+            $("productImageInput").value = next;
+        }
+
+        renderPhotoGrid();
+        return;
+    }
+
+    const mk = e.target.closest("[data-photo-main]");
+    if (mk) {
+        const url = list[Number(mk.dataset.photoMain)];
+        if (!url) return;
+
+        $("productImageInput").value = url;
+        productImages = collectProductImages();
+        renderPhotoGrid();
+    }
+});
+
+$("productImageInput")?.addEventListener("change", () => {
+    renderPhotoGrid();
 });
 
 $("productForm")?.addEventListener("reset", () => {
     setTimeout(() => {
-        showPhotoPreview("");
-        setPhotoStatus("Computer/phone se photo chunein, ya upar URL/path daalein.");
+        productImages = [];
+        renderPhotoGrid();
+        setPhotoStatus(PHOTO_HELP_TEXT);
     }, 0);
 });
 
