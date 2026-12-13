@@ -1291,7 +1291,197 @@ $("stockProductsContainer")?.addEventListener("click", async (e) => {
 $("refreshAdminData")?.addEventListener("click", () => {
     loadOrders();
     loadProducts();
+    loadReviews();
 });
+
+// =====================================================
+// PART 3: CUSTOMER REVIEWS MODERATION ("Reviews" tab)
+// Collection: "reviews" (doc id = productId_userId)
+// =====================================================
+
+const safeReviewPhoto = (u) => /^https:\/\/res\.cloudinary\.com\//.test(String(u || ""));
+
+function reviewStars(n) {
+    const full = Math.round(Number(n) || 0);
+    return "★".repeat(full) + "☆".repeat(Math.max(0, 5 - full));
+}
+
+// Review dene wale ne ye product asli me kharida hai ya nahi (admin ke paas orders hain)
+async function getOrdersForReviewCheck() {
+    let orders = [...orderMap.values()];
+
+    if (!orders.length) {
+        try {
+            const snap = await getDocs(collection(db, "orders"));
+            orders = snap.docs.map((d) => ({ firebaseId: d.id, ...d.data() }));
+        } catch (err) {
+            console.error("Orders load for review check failed:", err);
+        }
+    }
+
+    return orders;
+}
+
+function hasPurchased(review, orders) {
+    return orders.some((o) =>
+        o.userId === review.userId &&
+        isPaid(o) &&
+        stageOf(o) !== "CANCELLED" &&
+        (Array.isArray(o.items) ? o.items : []).some(
+            (i) => String(i.productId || "") === String(review.productId || "")
+        )
+    );
+}
+
+function reviewCardHtml(r, orders, pending) {
+    const pics = (Array.isArray(r.photos) ? r.photos : []).filter(safeReviewPhoto);
+    const bought = hasPurchased(r, orders);
+    const when = (() => {
+        try { return r.createdAt.toDate().toLocaleString("en-IN"); } catch { return "—"; }
+    })();
+
+    return `
+    <div class="rv-adm-card" data-id="${esc(r.id)}" style="border:1px solid #eee;border-radius:10px;padding:14px;margin:12px 0">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <strong style="color:#b8892f;letter-spacing:2px">${reviewStars(r.rating)}</strong>
+        <span class="ord-pill">Product: ${esc(r.productId)}</span>
+        <span class="ord-pill ${bought ? "ok" : "wait"}">${bought ? "Verified buyer" : "Buyer match nahi mila"}</span>
+        <span style="color:#777;font-size:12px">${esc(when)}</span>
+      </div>
+      ${r.title ? `<h4 style="margin:8px 0 2px">${esc(r.title)}</h4>` : ""}
+      <p style="margin:6px 0;white-space:pre-line">${esc(r.text)}</p>
+      ${pics.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">${pics.map((u) =>
+        `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Review photo" style="width:80px;height:80px;object-fit:cover;border-radius:8px;border:1px solid #ddd"></a>`
+      ).join("")}</div>` : ""}
+      <div style="font-size:12.5px;color:#666;margin-bottom:8px">By <strong>${esc(r.userName || "Customer")}</strong></div>
+      <div class="admin-actions" style="margin-top:6px">
+        ${pending ? `<button type="button" class="accept-btn" data-rv="approve">Approve</button>` : ""}
+        <button type="button" class="cancel-btn" data-rv="delete">${pending ? "Reject" : "Delete"}</button>
+      </div>
+    </div>`;
+}
+
+async function loadReviews() {
+    const pendingBox = $("reviewsPending");
+    const approvedBox = $("reviewsApproved");
+    if (!pendingBox || !approvedBox) return;
+
+    try {
+        const snap = await getDocs(collection(db, "reviews"));
+
+        const list = snap.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+
+        const orders = await getOrdersForReviewCheck();
+
+        const pending = list.filter((r) => r.status !== "approved");
+        const approved = list.filter((r) => r.status === "approved");
+
+        pendingBox.innerHTML = pending.length
+            ? pending.map((r) => reviewCardHtml(r, orders, true)).join("")
+            : `<div class="extra-message">Koi pending review nahi hai.</div>`;
+
+        approvedBox.innerHTML = approved.length
+            ? approved.slice(0, 50).map((r) => reviewCardHtml(r, orders, false)).join("")
+            : `<div class="extra-message">Abhi koi approved review nahi hai.</div>`;
+
+        const tabBtn = $("reviewsTabBtn");
+        if (tabBtn) tabBtn.textContent = pending.length ? `Reviews (${pending.length})` : "Reviews";
+    } catch (err) {
+        console.error("Reviews load error:", err);
+        const msg = err.code === "permission-denied"
+            ? "Firestore rules me 'reviews' collection ka rule add karna baaki hai."
+            : err.message;
+        pendingBox.innerHTML = `<div class="extra-message"><strong>Reviews load nahi ho paaye.</strong><br>${esc(msg)}</div>`;
+        approvedBox.innerHTML = "";
+    }
+}
+
+function initReviewsAdmin() {
+    const nav = document.querySelector(".admin-nav");
+    if (!nav || $("extra-reviews")) return;
+
+    const tabBtn = document.createElement("button");
+    tabBtn.type = "button";
+    tabBtn.id = "reviewsTabBtn";
+    tabBtn.dataset.target = "extra-reviews";
+    tabBtn.textContent = "Reviews";
+    nav.insertBefore(tabBtn, $("refreshAdminData") || null);
+
+    const sec = document.createElement("section");
+    sec.className = "extra-section admin-view";
+    sec.id = "extra-reviews";
+    sec.innerHTML = `
+      <h2>Customer Reviews</h2>
+      <p>Customer ke naye reviews pehle yahan "Pending" me aate hain. <strong>Approve</strong> karne par hi website par dikhte hain.</p>
+      <div id="reviewsAdminMsg" class="extra-message" hidden></div>
+      <h3>Pending approval</h3>
+      <div id="reviewsPending"></div>
+      <h3 style="margin-top:26px">Approved reviews</h3>
+      <div id="reviewsApproved"></div>`;
+    document.body.appendChild(sec);
+
+    tabBtn.addEventListener("click", () => {
+        document.querySelectorAll(".admin-view").forEach((v) => v.classList.toggle("active", v === sec));
+        nav.querySelectorAll("[data-target]").forEach((b) => b.classList.toggle("active", b === tabBtn));
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        loadReviews();
+    });
+
+    // Doosra tab dabane par Reviews tab band ho
+    nav.querySelectorAll("[data-target]").forEach((b) => {
+        if (b === tabBtn) return;
+        b.addEventListener("click", () => {
+            sec.classList.remove("active");
+            tabBtn.classList.remove("active");
+        });
+    });
+
+    sec.addEventListener("click", async (e) => {
+        const btn = e.target.closest("[data-rv]");
+        if (!btn || btn.disabled) return;
+
+        const card = btn.closest("[data-id]");
+        const id = card?.dataset.id;
+        if (!id) return;
+
+        btn.disabled = true;
+
+        try {
+            if (btn.dataset.rv === "approve") {
+                const snap = await getDoc(doc(db, "reviews", id));
+                if (!snap.exists()) throw new Error("Review nahi mila (shayad customer ne hata diya).");
+
+                const data = { id, ...snap.data() };
+                const orders = await getOrdersForReviewCheck();
+
+                await updateDoc(doc(db, "reviews", id), {
+                    status: "approved",
+                    verifiedBuyer: hasPurchased(data, orders),
+                    approvedAt: serverTimestamp()
+                });
+
+                flash("reviewsAdminMsg", "Review approve ho gaya. Ab website par dikhega.");
+            } else if (btn.dataset.rv === "delete") {
+                if (!confirm("Is review ko permanently delete karna hai?")) {
+                    btn.disabled = false;
+                    return;
+                }
+                await deleteDoc(doc(db, "reviews", id));
+                flash("reviewsAdminMsg", "Review delete ho gaya.");
+            }
+
+            await loadReviews();
+        } catch (err) {
+            console.error("Review action error:", err);
+            flash("reviewsAdminMsg", "Action fail hua: " + err.message, true);
+            btn.disabled = false;
+        }
+    });
+}
+
+initReviewsAdmin();
 
 // =====================================================
 // START
@@ -1301,5 +1491,6 @@ onAuthStateChanged(auth, (user) => {
     if (user && ADMIN_UIDS.includes(user.uid)) {
         loadOrders();
         loadProducts();
+        loadReviews();
     }
 });
