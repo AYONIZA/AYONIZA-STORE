@@ -2767,7 +2767,32 @@ function initApp() {
     return card;
   }
 
-  async function fetchProducts() {
+  async function fetchProducts(force = false) {
+
+    // Taaza cache ho to Firestore ko dobara mat padho (reads bachte hain)
+    if (!force) {
+      const cachedList = readProductsCache();
+      let cachedAt = 0;
+
+      try {
+        cachedAt = Number(localStorage.getItem(PRODUCTS_TIME_KEY) || 0);
+      } catch {}
+
+      if (
+        Array.isArray(cachedList) &&
+        cachedList.length &&
+        Date.now() - cachedAt < PRODUCTS_TTL
+      ) {
+        cachedList.forEach((p) => {
+          const s = Number(p.stock);
+          if (Number.isFinite(s)) {
+            stockCache.set(String(p.productId || p.firebaseId), s);
+          }
+        });
+
+        return cachedList;
+      }
+    }
 
     const {
       m,
