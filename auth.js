@@ -102,6 +102,24 @@ let signupInProgress = false; // signup ke time listener profile save na kare (r
 
 /* ================= SAVE USER TO FIRESTORE ================= */
 
+// Profile ek device par ek baar save ho jaye to har page load par dobara
+// read/write nahi karte (Firestore ke free reads/writes bachte hain).
+const profileFlagKey = (uid) => "ayonizaProfileSaved_" + uid;
+
+function profileSavedBefore(uid) {
+  try {
+    return localStorage.getItem(profileFlagKey(uid)) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function markProfileSaved(uid) {
+  try {
+    localStorage.setItem(profileFlagKey(uid), "1");
+  } catch {}
+}
+
 async function saveUserProfile(user, extra = {}) {
   if (!user) return;
 
@@ -126,12 +144,18 @@ async function saveUserProfile(user, extra = {}) {
       // UPDATE: rules me sirf fullName, phone, updatedAt badal sakte hain.
       // Naam sirf tab bharte hain jab Firestore me khaali ho.
       const savedName = snap.data().fullName || "";
-      const update = { updatedAt: serverTimestamp() };
 
-      if (fullName && !savedName) update.fullName = fullName;
-
-      await setDoc(userRef, update, { merge: true });
+      // Write tabhi karte hain jab kuch badalna ho
+      if (fullName && !savedName) {
+        await setDoc(
+          userRef,
+          { fullName, updatedAt: serverTimestamp() },
+          { merge: true }
+        );
+      }
     }
+
+    markProfileSaved(user.uid);
 
     console.log("Firestore profile saved for uid:", user.uid);
   } catch (error) {
@@ -227,8 +251,9 @@ onAuthStateChanged(auth, async (user) => {
   setAuthLink(authLinkMobile, user);
   setExtraLoginButtons(user);
 
-  // Signup ke beech me skip: signup flow khud naam ke saath save karega
-  if (user && !signupInProgress) {
+  // Signup ke beech me skip: signup flow khud naam ke saath save karega.
+  // Jis device par profile pehle save ho chuki hai wahan dobara nahi.
+  if (user && !signupInProgress && !profileSavedBefore(user.uid)) {
     await saveUserProfile(user);
   }
 });
@@ -556,6 +581,3 @@ document.addEventListener(
 /* ================= EXPORTS (account.html use karta hai) ================= */
 
 export { auth, db };
-
-
-
