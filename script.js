@@ -79,6 +79,8 @@ function initApp() {
   const CUSTOMER_INFO_KEY = "ayonizaCustomerInfo";
   const PENDING_PAYMENT_KEY = "ayonizaPendingPayment";
   const PRODUCTS_KEY = "ayonizaProductsV1";
+  const PRODUCTS_TIME_KEY = "ayonizaProductsV1Time";
+  const PRODUCTS_TTL = 10 * 60 * 1000; // 10 minute
 
   // ===================================================
   // RAZORPAY CLOUDFLARE WORKER
