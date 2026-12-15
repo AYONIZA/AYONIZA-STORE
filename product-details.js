@@ -53,22 +53,31 @@ async function init() {
     render({ description, highlights, specs, care });
 }
 
-async function loadProduct() {
-    try {
-        const snap = await getDoc(doc(db, "products", productId));
-        if (snap.exists()) return snap.data();
+// Gallery aur details dono ek hi Firestore read share karte hain
+function loadProduct() {
+    const key = "__ayonizaProduct_" + productId;
 
-        const q = await getDocs(query(
-            collection(db, "products"),
-            where("productId", "==", productId),
-            limit(1)
-        ));
+    if (!window[key]) {
+        window[key] = (async () => {
+            try {
+                const snap = await getDoc(doc(db, "products", productId));
+                if (snap.exists()) return snap.data();
 
-        return q.empty ? null : q.docs[0].data();
-    } catch (error) {
-        console.error("Product details load error:", error);
-        return null;
+                const q = await getDocs(query(
+                    collection(db, "products"),
+                    where("productId", "==", productId),
+                    limit(1)
+                ));
+
+                return q.empty ? null : q.docs[0].data();
+            } catch (error) {
+                console.error("Product details load error:", error);
+                return null;
+            }
+        })();
     }
+
+    return window[key];
 }
 
 function render({ description, highlights, specs, care }) {
