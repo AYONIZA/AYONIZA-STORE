@@ -38,31 +38,39 @@ async function init() {
     buildGallery(mainImg, images);
 }
 
-async function loadImages() {
-    try {
-        let data = null;
+// Gallery aur details dono ek hi Firestore read share karte hain
+function loadProductDoc() {
+    const key = "__ayonizaProduct_" + productId;
 
-        const snap = await getDoc(doc(db, "products", productId));
+    if (!window[key]) {
+        window[key] = (async () => {
+            try {
+                const snap = await getDoc(doc(db, "products", productId));
+                if (snap.exists()) return snap.data();
 
-        if (snap.exists()) {
-            data = snap.data();
-        } else {
-            const q = await getDocs(query(
-                collection(db, "products"),
-                where("productId", "==", productId),
-                limit(1)
-            ));
-            if (!q.empty) data = q.docs[0].data();
-        }
+                const q = await getDocs(query(
+                    collection(db, "products"),
+                    where("productId", "==", productId),
+                    limit(1)
+                ));
 
-        const list = Array.isArray(data?.images) ? data.images : [];
-
-        // Duplicate hatao, safe URLs rakho
-        return [...new Set(list.filter(isSafeUrl))].slice(0, MAX_PHOTOS);
-    } catch (error) {
-        console.error("Product gallery load error:", error);
-        return [];
+                return q.empty ? null : q.docs[0].data();
+            } catch (error) {
+                console.error("Product load error:", error);
+                return null;
+            }
+        })();
     }
+
+    return window[key];
+}
+
+async function loadImages() {
+    const data = await loadProductDoc();
+    const list = Array.isArray(data?.images) ? data.images : [];
+
+    // Duplicate hatao, safe URLs rakho
+    return [...new Set(list.filter(isSafeUrl))].slice(0, MAX_PHOTOS);
 }
 
 // Product page ki badi photo dhundho (src = URL ke img parameter wali)
