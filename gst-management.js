@@ -367,6 +367,8 @@ async function saveProductTax(btn) {
 }
 
 // Corrected GST split: CGST + SGST / IGST always equals total tax.
+
+// Corrected GST calculation and paise-level split
 function splitTax(gross, rate, intra) {
   const taxable = settings?.pricesIncludeGst === false
     ? round2(gross)
@@ -378,13 +380,11 @@ function splitTax(gross, rate, intra) {
       : Number(gross) - taxable
   );
 
-  const taxPaise = Math.round(tax * 100);
-
   if (intra) {
-    const cgstPaise = Math.floor(taxPaise / 2);
-    const sgstPaise = taxPaise - cgstPaise;
-    const cgst = round2(cgstPaise / 100);
-    const sgst = round2(sgstPaise / 100);
+    // Round CGST first, then assign remaining paise to SGST.
+    const cgst = round2(tax / 2);
+    const sgst = round2(tax - cgst);
+
     return {
       taxable,
       cgst,
@@ -394,13 +394,12 @@ function splitTax(gross, rate, intra) {
     };
   }
 
-  const igst = round2(taxPaise / 100);
   return {
     taxable,
     cgst: 0,
     sgst: 0,
-    igst,
-    tax: igst
+    igst: tax,
+    tax
   };
 }
 
