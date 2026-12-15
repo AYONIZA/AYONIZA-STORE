@@ -2850,6 +2850,7 @@ function initApp() {
         PRODUCTS_KEY,
         JSON.stringify(list)
       );
+     localStorage.setItem(PRODUCTS_TIME_KEY, String(Date.now()));
 
     } catch {}
 
