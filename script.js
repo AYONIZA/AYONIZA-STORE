@@ -2337,7 +2337,28 @@ function initApp() {
                     m.serverTimestamp()
                 }
               );
-
+              // META PIXEL: Purchase
+              try {
+                if (typeof window.fbq === "function") {
+                  window.fbq(
+                    "track",
+                    "Purchase",
+                    {
+                      value: total,
+                      currency: "INR",
+                      content_type: "product",
+                      content_ids: checkoutItems.map((i) => String(i.id)),
+                      num_items: checkoutItems.reduce(
+                        (s, i) => s + (Number(i.qty) || 1),
+                        0
+                      )
+                    },
+                    { eventID: orderRef.id }
+                  );
+                }
+              } catch (pixelError) {
+                console.error("Pixel Purchase error:", pixelError);
+              }
               // -------------------------------------
               // CLEAR PENDING PAYMENT
               // -------------------------------------
