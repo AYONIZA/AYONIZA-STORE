@@ -1,12 +1,24 @@
-
 // AYONIZA GST MANAGEMENT MODULE
 // Separate admin module. Existing order/product/payment/shipping code remains untouched.
 // Deploy beside admin.html, admin.js and firebase-config.js as gst-management.js.
+//
+// Review fixes (is version me):
+//  - Month/date handling local (IST) time me; pehle UTC ki wajah se 1st ki raat
+//    ke invoice pichle mahine me ginte the.
+//  - CSV export me Excel formula injection se bachav (customer ka naam wagairah).
+//  - Invoice prefix max 4 characters (GST invoice number 16 characters se zyada nahi).
+//  - GSTIN validation purchase aur marketplace import me bhi.
+//  - GSTR-1 B2B/B2C working sirf website invoices ke liye (marketplace wale ECO me).
+//  - GST data tabhi load hota hai jab GST tab khule (Firestore reads bachte hain).
+//  - Product matching "productId" slug se bhi.
+//  - Print invoice me "undefined" quantity ka bug.
+//  - 3B working figures me paise ki rounding.
+//  - Bina shipment ke invoice banane par chetavani.
 
 import { getApps, initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
-  getFirestore, collection, getDocs, getDoc, doc, setDoc, addDoc,
+  getFirestore, collection, getDocs, getDoc, doc, setDoc, addDoc, updateDoc,
   runTransaction, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
@@ -20,6 +32,10 @@ const ADMIN_UIDS = new Set([
   "ZWCoYQo4EwN6T58bYcxbw27KN4D3"
 ]);
 
+const GSTIN_RE = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+const PREFIX_RE = /^[A-Z0-9]{1,4}$/;
+const SHIPPED_STATUSES = ["SHIPMENT_CREATED", "PICKED_UP", "SHIPPED", "IN_TRANSIT", "DELIVERED"];
+
 const $ = (id) => document.getElementById(id);
 const money = (n) => "₹" + Number(n || 0).toLocaleString("en-IN", {minimumFractionDigits:2, maximumFractionDigits:2});
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({
@@ -28,9 +44,21 @@ const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({
 const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 const paid = (o) => ["PAID","SUCCESS","VERIFIED"].includes(String(o.paymentStatus || "").toUpperCase());
 const cancelled = (o) => String(o.orderStatus || "").toUpperCase() === "CANCELLED";
+
+const pad2 = (n) => String(n).padStart(2, "0");
+// Local (IST) mahina "YYYY-MM"
+const monthKey = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
+// Local aaj ki date "YYYY-MM-DD"
+const todayKey = () => { const d = new Date(); return `${monthKey(d)}-${pad2(d.getDate())}`; };
+
 const dateValue = (v) => {
   if (!v) return null;
   if (v.toDate) return v.toDate();
+  // "YYYY-MM-DD" ko local date maano (UTC nahi)
+  if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
+    const [y, m, d] = v.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  }
   const d = new Date(v);
   return Number.isNaN(d.getTime()) ? null : d;
 };
@@ -38,7 +66,13 @@ const fmtDate = (v) => {
   const d = dateValue(v);
   return d ? d.toLocaleDateString("en-IN") : "—";
 };
-const csvCell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+
+// Excel formula injection se bachav: text jo = + - @ se shuru ho, uske aage ' lagao
+const csvCell = (v) => {
+  let s = String(v ?? "");
+  if (typeof v === "string" && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return `"${s.replace(/"/g, '""')}"`;
+};
 const downloadCsv = (filename, rows) => {
   const csv = rows.map(row => row.map(csvCell).join(",")).join("\r\n");
   const blob = new Blob(["\uFEFF" + csv], {type:"text/csv;charset=utf-8"});
@@ -53,7 +87,8 @@ let products = [];
 let invoices = [];
 let purchases = [];
 let settings = null;
-let activeMonth = new Date().toISOString().slice(0,7);
+let dataLoaded = false;
+let activeMonth = monthKey(new Date());
 
 function injectStyles() {
   if ($("gstStyles")) return;
@@ -123,7 +158,7 @@ function injectModule() {
         <div class="gst-stat"><small>Output GST</small><strong id="gstOutputTax">₹0.00</strong></div>
       </div>
       <div class="gst-note">Invoices are not issued automatically until seller GST details and each product's HSN/rate are configured. This prevents incorrect tax invoices.</div>
-      <div class="gst-panel"><h3>Orders waiting for invoice</h3><div id="gstPendingOrders"></div></div>
+      <div class="gst-panel"><h3>Orders waiting for invoice</h3><div id="gstPendingOrders"><p class="gst-muted">Loading...</p></div></div>
       <div class="gst-panel"><h3>Recent invoices</h3><div id="gstRecentInvoices"></div></div>
     </div>
 
@@ -139,7 +174,7 @@ function injectModule() {
           <label>State<input id="gstState" required value="Madhya Pradesh"></label>
           <label>State Code<input id="gstStateCode" required value="23" maxlength="2"></label>
           <label>PIN Code<input id="gstPincode" required maxlength="6"></label>
-          <label>Invoice Prefix<input id="gstPrefix" required value="AYO"></label>
+          <label>Invoice Prefix (max 4 letters/numbers)<input id="gstPrefix" required value="AYO" maxlength="4"></label>
           <label>Default GST Rate (%)<input id="gstDefaultRate" type="number" min="0" max="40" step="0.01" value="3"></label>
           <label>Price includes GST?
             <select id="gstInclusive"><option value="yes">Yes – displayed order price includes GST</option><option value="no">No – order price excludes GST</option></select>
@@ -198,6 +233,7 @@ function injectModule() {
         <h3>Monthly GST Reports</h3>
         <div class="gst-inline"><label>Return month <input id="gstMonth" type="month"></label><button class="gst-btn" id="gstBuildReports" type="button">Build Reports</button></div>
         <div id="gstMonthlySummary"></div>
+        <p class="gst-muted">B2B / B2C working files sirf website invoices ke hain. Marketplace (Meesho/Amazon/Flipkart) invoices "Marketplace ECO working CSV" me aate hain.</p>
         <div class="gst-actions">
           <button class="gst-btn secondary" data-export="sales">Sales Register CSV</button>
           <button class="gst-btn secondary" data-export="b2b">GSTR-1 B2B working CSV</button>
@@ -222,7 +258,12 @@ function injectModule() {
   `;
   document.body.appendChild(section);
 
-  btn.addEventListener("click", () => activateMainView("gstManagementSection"));
+  btn.addEventListener("click", () => {
+    activateMainView("gstManagementSection");
+    // Data tabhi load hota hai jab GST tab pehli baar khule (reads bachte hain)
+    ensureLoaded().catch(err => notify("GST module load nahi hua: " + err.message, true));
+  });
+
   document.querySelectorAll(".admin-nav [data-target]").forEach(b => {
     b.addEventListener("click", () => {
       if (b !== btn) {
@@ -233,7 +274,7 @@ function injectModule() {
   });
   section.querySelectorAll("[data-gst-tab]").forEach(tab => tab.addEventListener("click", () => activateGstTab(tab.dataset.gstTab)));
   $("gstMonth").value = activeMonth;
-  $("gpDate").value = new Date().toISOString().slice(0,10);
+  $("gpDate").value = todayKey();
   bindEvents();
 }
 
@@ -273,14 +314,28 @@ async function loadAll() {
   invoices = iSnap.docs.map(d => ({id:d.id,...d.data()}));
   purchases = bSnap.docs.map(d => ({id:d.id,...d.data()}));
   settings = sSnap.exists() ? sSnap.data() : null;
+  dataLoaded = true;
   renderOverview();
+}
+
+async function ensureLoaded() {
+  if (dataLoaded) return;
+  await loadAll();
+  fillSettings();
+  renderInvoices();
+  renderPurchases();
 }
 
 function getOrderItems(o) { return Array.isArray(o.items) ? o.items : []; }
 function productForItem(item) {
   const id = String(item.productId || item.id || "");
   const sku = String(item.sku || "");
-  return products.find(p => p.id === id || (sku && String(p.sku || p.SKU || "") === sku) || String(p.name || p.title || "") === String(item.productName || item.name || "")) || null;
+  return products.find(p =>
+    p.id === id ||
+    (id && String(p.productId || "") === id) ||
+    (sku && String(p.sku || p.SKU || "") === sku) ||
+    String(p.name || p.title || "") === String(item.productName || item.name || "")
+  ) || null;
 }
 function itemQty(i) { return Math.max(1, Math.floor(Number(i.quantity || i.qty || 1))); }
 function itemGross(i) {
@@ -292,7 +347,7 @@ function itemGross(i) {
 }
 function monthMatches(value, month) {
   const d = dateValue(value);
-  return !!d && d.toISOString().slice(0,7) === month;
+  return !!d && monthKey(d) === month;
 }
 function financialYear(d) {
   const y = d.getFullYear(), m = d.getMonth();
@@ -303,6 +358,9 @@ function invoiceNumber(seq, d) {
   const fy = financialYear(d);
   return `${String(settings?.invoicePrefix || "AYO").trim()}/${fy}/${String(seq).padStart(4,"0")}`;
 }
+const isShipped = (o) =>
+  !!(o.awb || o.trackingNumber) || SHIPPED_STATUSES.includes(String(o.orderStatus || "").toUpperCase());
+const isWebsite = (i) => (i.sourceChannel || "WEBSITE") === "WEBSITE";
 
 function renderOverview() {
   const eligibleOrders = orders.filter(o => paid(o) && !cancelled(o));
@@ -311,7 +369,7 @@ function renderOverview() {
   $("gstSalesValue").textContent = money(invoices.filter(i=>i.status==="ISSUED").reduce((s,i)=>s+Number(i.total||0),0));
   $("gstOutputTax").textContent = money(invoices.filter(i=>i.status==="ISSUED").reduce((s,i)=>s+Number(i.totalTax||0),0));
   const pending = eligibleOrders.filter(o => !invoices.some(i => i.orderDocId === o.firebaseId));
-  $("gstPendingOrders").innerHTML = pending.length ? `<div class="gst-table-wrap"><table class="gst-table"><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Amount</th><th>Action</th></tr></thead><tbody>${pending.slice(0,100).map(o=>`<tr><td>${esc(o.orderId||o.firebaseId)}</td><td>${fmtDate(o.createdAt)}</td><td>${esc(o.customerName||"")}</td><td>${money(o.total)}</td><td><button class="gst-btn" data-issue="${esc(o.firebaseId)}">Prepare Invoice</button></td></tr>`).join("")}</tbody></table></div>` : `<p>No paid orders are waiting for an invoice.</p>`;
+  $("gstPendingOrders").innerHTML = pending.length ? `<div class="gst-table-wrap"><table class="gst-table"><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Amount</th><th>Order status</th><th>Action</th></tr></thead><tbody>${pending.slice(0,100).map(o=>`<tr><td>${esc(o.orderId||o.firebaseId)}</td><td>${fmtDate(o.createdAt)}</td><td>${esc(o.customerName||"")}</td><td>${money(o.total)}</td><td>${esc(o.orderStatus||"")}</td><td><button class="gst-btn" data-issue="${esc(o.firebaseId)}">Prepare Invoice</button></td></tr>`).join("")}</tbody></table></div>` : `<p>No paid orders are waiting for an invoice.</p>`;
   const recent = [...invoices].sort((a,b)=>(dateValue(b.invoiceDate)?.getTime()||0)-(dateValue(a.invoiceDate)?.getTime()||0)).slice(0,10);
   $("gstRecentInvoices").innerHTML = recent.length ? `<div class="gst-table-wrap"><table class="gst-table"><thead><tr><th>Invoice</th><th>Date</th><th>Order</th><th>Total</th><th>Action</th></tr></thead><tbody>${recent.map(i=>`<tr><td>${esc(i.invoiceNo)}</td><td>${fmtDate(i.invoiceDate)}</td><td>${esc(i.orderId||"")}</td><td>${money(i.total)}</td><td><button class="gst-btn secondary" data-print="${esc(i.id)}">Print</button></td></tr>`).join("")}</tbody></table></div>` : `<p>No invoices issued yet.</p>`;
 }
@@ -338,13 +396,24 @@ async function saveSettings(e) {
     legalName:$("gstLegalName").value.trim(), tradeName:$("gstTradeName").value.trim(),
     gstin:$("gstGstin").value.trim().toUpperCase(), address:$("gstAddress").value.trim(),
     state:$("gstState").value.trim(), stateCode:$("gstStateCode").value.trim(),
-    pincode:$("gstPincode").value.trim(), invoicePrefix:$("gstPrefix").value.trim(),
+    pincode:$("gstPincode").value.trim(), invoicePrefix:$("gstPrefix").value.trim().toUpperCase(),
     defaultRate:Number($("gstDefaultRate").value), pricesIncludeGst:$("gstInclusive").value==="yes",
     email:$("gstEmail").value.trim(), phone:$("gstPhone").value.trim(), updatedAt:serverTimestamp()
   };
-  if (!/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(data.gstin)) throw new Error("GSTIN format valid nahi hai. GST certificate se verify karein.");
-  if (!data.legalName || !data.address || !/^\d{6}$/.test(data.pincode) || !data.invoicePrefix) throw new Error("Legal name, registered address, 6-digit PIN aur invoice prefix required hain.");
+  if (!GSTIN_RE.test(data.gstin)) throw new Error("GSTIN format valid nahi hai. GST certificate se verify karein.");
+  if (!data.legalName || !data.address || !/^\d{6}$/.test(data.pincode)) throw new Error("Legal name, registered address aur 6-digit PIN required hain.");
+  if (!PREFIX_RE.test(data.invoicePrefix)) throw new Error("Invoice prefix 1 se 4 letters/numbers ka hona chahiye (GST invoice number 16 characters se zyada nahi ho sakta).");
+  if (!/^\d{2}$/.test(data.stateCode)) throw new Error("State code 2 digits ka hona chahiye (Madhya Pradesh = 23).");
   if (!Number.isFinite(data.defaultRate) || data.defaultRate < 0 || data.defaultRate > 40) throw new Error("GST rate valid nahi hai.");
+
+  // Invoice issue hone ke baad prefix badalne se numbering ka silsila tootta hai
+  const oldPrefix = String(settings?.invoicePrefix || "");
+  const hasInvoices = invoices.some(i => isWebsite(i));
+  if (hasInvoices && oldPrefix && oldPrefix !== data.invoicePrefix &&
+      !confirm(`Invoices pehle se ban chuke hain. Prefix "${oldPrefix}" se "${data.invoicePrefix}" badalne se numbering ka silsila tootega. Phir bhi badalna hai?`)) {
+    return;
+  }
+
   await setDoc(doc(db,"gst_settings","profile"),data,{merge:true});
   settings = {...settings,...data};
   notify("GST settings save ho gayi.");
@@ -360,15 +429,12 @@ async function saveProductTax(btn) {
   const hsn = row.querySelector("[data-hsn]").value.trim();
   const rate = Number(row.querySelector("[data-rate]").value);
   if (!hsn || !Number.isFinite(rate) || rate < 0 || rate > 40) throw new Error("HSN aur valid GST rate required hai.");
-  const {updateDoc,doc:fireDoc} = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
-  await updateDoc(fireDoc(db,"products",id),{hsnCode:hsn,gstRate:rate,gstUpdatedAt:serverTimestamp()});
+  await updateDoc(doc(db,"products",id),{hsnCode:hsn,gstRate:rate,gstUpdatedAt:serverTimestamp()});
   const p=products.find(x=>x.id===id); if(p){p.hsnCode=hsn;p.gstRate=rate;}
   notify("Product tax mapping save ho gayi.");
 }
 
-// Corrected GST split: CGST + SGST / IGST always equals total tax.
-
-// Corrected GST calculation and paise-level split
+// GST calculation aur paise-level split: CGST + SGST / IGST hamesha total tax ke barabar.
 function splitTax(gross, rate, intra) {
   const taxable = settings?.pricesIncludeGst === false
     ? round2(gross)
@@ -381,7 +447,7 @@ function splitTax(gross, rate, intra) {
   );
 
   if (intra) {
-    // Round CGST first, then assign remaining paise to SGST.
+    // Pehle CGST round karo, bacha hua paisa SGST me.
     const cgst = round2(tax / 2);
     const sgst = round2(tax - cgst);
 
@@ -564,8 +630,8 @@ async function issueInvoice(orderDocId) {
   notify(`Tax invoice ${issued.invoiceNo} issue ho gaya.`);
 }
 
-// Remove duplicate State and PIN from the registered address
-// before printing them separately on the invoice.
+// Registered address me se duplicate State aur PIN hatao,
+// kyunki invoice par wo alag se print hote hain.
 function sellerAddressForPrint(seller) {
   let address = String(seller.address || "").trim().replace(/\s+/g, " ");
   const state = String(seller.state || "").trim();
@@ -595,7 +661,7 @@ function renderInvoiceHtml(inv) {
   const seller=inv.seller||{}, buyer=inv.buyer||{};
   const sellerAddress = sellerAddressForPrint(seller);
 
-  const rows=(inv.items||[]).map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.productName)}</td><td>${esc(x.hsnCode)}</td><td>${x.quantity}</td><td>${money(x.taxable)}</td><td>${x.gstRate}%</td><td>${money(x.cgst)}</td><td>${money(x.sgst)}</td><td>${money(x.igst)}</td><td>${money(x.lineTotal)}</td></tr>`).join("");
+  const rows=(inv.items||[]).map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.productName)}</td><td>${esc(x.hsnCode)}</td><td>${esc(x.quantity ?? "")}</td><td>${money(x.taxable)}</td><td>${esc(x.gstRate)}%</td><td>${money(x.cgst)}</td><td>${money(x.sgst)}</td><td>${money(x.igst)}</td><td>${money(x.lineTotal)}</td></tr>`).join("");
 
   return `<div id="gstPrintArea" style="font-family:Arial,sans-serif;color:#111;padding:24px">
     <div style="display:flex;justify-content:space-between;border-bottom:2px solid #222;padding-bottom:12px">
@@ -738,6 +804,7 @@ function buildMonthlyReport() {
 }
 
 function exportSales() {
+  activeMonth=$("gstMonth")?.value||activeMonth;
   const inv=monthInvoices();
   const rows=[["Invoice No","Invoice Date","Channel","Order ID","Customer","Customer GSTIN","Place of Supply","HSN","Taxable Value","GST Rate","CGST","SGST","IGST","Total"]];
 
@@ -753,7 +820,7 @@ function exportSales() {
 function exportB2B() {
   const rows=[["Invoice No","Invoice Date","Customer GSTIN","Customer Name","Place of Supply","Taxable Value","Rate","CGST","SGST","IGST","Invoice Total"]];
 
-  for(const i of monthInvoices().filter(x=>x.buyer?.gstin)) {
+  for(const i of monthInvoices().filter(x=>isWebsite(x)&&x.buyer?.gstin)) {
     rows.push([i.invoiceNo,fmtDate(i.invoiceDate),i.buyer.gstin,i.buyer.name,i.placeOfSupply,i.taxableValue,(i.items||[]).map(x=>x.gstRate).join("|"),i.cgst,i.sgst,i.igst,i.total]);
   }
 
@@ -763,7 +830,7 @@ function exportB2B() {
 function exportB2C() {
   const rows=[["Invoice No","Invoice Date","Place of Supply","Taxable Value","CGST","SGST","IGST","Invoice Total"]];
 
-  for(const i of monthInvoices().filter(x=>!x.buyer?.gstin)) {
+  for(const i of monthInvoices().filter(x=>isWebsite(x)&&!x.buyer?.gstin)) {
     rows.push([i.invoiceNo,fmtDate(i.invoiceDate),i.placeOfSupply,i.taxableValue,i.cgst,i.sgst,i.igst,i.total]);
   }
 
@@ -773,7 +840,7 @@ function exportB2C() {
 function exportEco() {
   const rows=[["E-commerce Operator","Invoice No","Date","Customer GSTIN","Place of Supply","Taxable Value","Rate","CGST","SGST","IGST","Total"]];
 
-  for(const i of monthInvoices().filter(x=>x.sourceChannel!=="WEBSITE")) {
+  for(const i of monthInvoices().filter(x=>!isWebsite(x))) {
     rows.push([i.sourceChannel,i.invoiceNo,fmtDate(i.invoiceDate),i.buyer?.gstin,i.placeOfSupply,i.taxableValue,(i.items||[]).map(x=>x.gstRate).join("|"),i.cgst,i.sgst,i.igst,i.total]);
   }
 
@@ -798,9 +865,9 @@ function exportGstr3b() {
 
   downloadCsv(`AYONIZA_GSTR3B_working_${activeMonth}.csv`,[
     ["Particular","Taxable Value","IGST","CGST","SGST"],
-    ["Outward taxable supplies",output.taxable,output.igst,output.cgst,output.sgst],
-    ["Eligible ITC (working figure)",0,itc.igst,itc.cgst,itc.sgst],
-    ["Indicative net before utilisation",0,output.igst-itc.igst,output.cgst-itc.cgst,output.sgst-itc.sgst]
+    ["Outward taxable supplies",round2(output.taxable),round2(output.igst),round2(output.cgst),round2(output.sgst)],
+    ["Eligible ITC (working figure)",0,round2(itc.igst),round2(itc.cgst),round2(itc.sgst)],
+    ["Indicative net before utilisation",0,round2(output.igst-itc.igst),round2(output.cgst-itc.cgst),round2(output.sgst-itc.sgst)]
   ]);
 }
 
@@ -832,18 +899,22 @@ async function savePurchase(e) {
     createdAt:serverTimestamp()
   };
 
-  if(!p.supplier||!p.supplierInvoiceNo||!p.invoiceDate||p.total<=0) {
+  if(!p.supplier||!p.supplierInvoiceNo||!p.invoiceDate||!(p.total>0)) {
     throw new Error("Purchase invoice details complete karein.");
+  }
+
+  if(p.supplierGstin && !GSTIN_RE.test(p.supplierGstin)) {
+    throw new Error("Supplier GSTIN ka format valid nahi hai.");
   }
 
   if(Math.abs((p.taxableValue+p.cgst+p.sgst+p.igst)-p.total)>1) {
     throw new Error("Taxable + GST total invoice value se match nahi karta.");
   }
 
-  await addDoc(collection(db,"gst_purchases"),p);
-  purchases.push(p);
+  const ref = await addDoc(collection(db,"gst_purchases"),p);
+  purchases.push({id:ref.id,...p});
   $("gstPurchaseForm").reset();
-  $("gpDate").value=new Date().toISOString().slice(0,10);
+  $("gpDate").value=todayKey();
   renderPurchases();
   buildMonthlyReport();
   notify("Purchase invoice save ho gaya.");
@@ -905,7 +976,7 @@ async function importMarketplaceCsv() {
   const parsed=parseCsv(await file.text());
   if(parsed.length<2) throw new Error("CSV mein data rows nahi hain.");
 
-  const headers=parsed[0].map(x=>x.trim());
+  const headers=parsed[0].map(x=>x.trim().replace(/^\uFEFF/,""));
   const idx=Object.fromEntries(headers.map((h,i)=>[h,i]));
   const required=["channel","invoiceNo","invoiceDate","placeOfSupply","hsnCode","taxableValue","gstRate","total"];
   const missing=required.filter(k=>idx[k]===undefined);
@@ -921,7 +992,13 @@ async function importMarketplaceCsv() {
     const channel=String(v("channel")).trim().toUpperCase();
     const invoiceNo=String(v("invoiceNo")).trim();
 
-    if(!channel||!invoiceNo) {
+    if(!channel||!invoiceNo||!String(v("placeOfSupply")).trim()) {
+      skipped++;
+      continue;
+    }
+
+    const customerGstin=String(v("customerGSTIN")||"").trim().toUpperCase();
+    if(customerGstin && !GSTIN_RE.test(customerGstin)) {
       skipped++;
       continue;
     }
@@ -938,9 +1015,9 @@ async function importMarketplaceCsv() {
     const cgst=Number(v("cgst")||0);
     const sgst=Number(v("sgst")||0);
     const igst=Number(v("igst")||0);
-    const invoiceDate = new Date(v("invoiceDate"));
+    const invoiceDate = dateValue(String(v("invoiceDate")).trim());
 
-    if(Number.isNaN(invoiceDate.getTime())) {
+    if(!invoiceDate) {
       skipped++;
       continue;
     }
@@ -954,7 +1031,7 @@ async function importMarketplaceCsv() {
       orderId:String(v("orderId")||""),
       buyer:{
         name:String(v("customerName")||""),
-        gstin:String(v("customerGSTIN")||"").toUpperCase()
+        gstin:customerGstin
       },
       placeOfSupply:String(v("placeOfSupply")),
       items:[{
@@ -972,7 +1049,7 @@ async function importMarketplaceCsv() {
       importedAt:serverTimestamp()
     };
 
-    if(![record.taxableValue,record.total,record.items[0].gstRate].every(Number.isFinite)) {
+    if(![record.taxableValue,record.total,record.items[0].gstRate,cgst,sgst,igst].every(Number.isFinite)) {
       skipped++;
       continue;
     }
@@ -999,7 +1076,7 @@ function bindEvents() {
   $("gstPurchaseForm").addEventListener("submit",e=>savePurchase(e).catch(err=>notify(err.message,true)));
 
   $("gstRefreshBtn").addEventListener("click",()=>loadAll()
-    .then(()=>{renderInvoices();notify("GST data refreshed.");})
+    .then(()=>{fillSettings();renderInvoices();renderPurchases();notify("GST data refreshed.");})
     .catch(err=>notify(err.message,true)));
 
   $("gstBuildReports").addEventListener("click",buildMonthlyReport);
@@ -1034,6 +1111,14 @@ function sectionClickHandler() {
 
     try {
       if(issue) {
+        // GST invoice normally maal bhejte waqt issue hota hai. Bina shipment ke
+        // banaya aur baad me order cancel hua to credit note chahiye hoga.
+        const o = orders.find(x => x.firebaseId === issue.dataset.issue);
+        if (o && !isShipped(o) &&
+            !confirm("Is order ki shipment abhi nahi bani hai.\n\nGST invoice normally maal bhejte waqt (ya usse pehle) issue hota hai. Agar ye order baad me cancel ya return hua, to credit note banana padega.\n\nPhir bhi invoice banana hai?")) {
+          return;
+        }
+
         issue.disabled=true;
         issue.textContent="Preparing...";
         await issueInvoice(issue.dataset.issue);
@@ -1059,19 +1144,13 @@ function sectionClickHandler() {
   });
 }
 
-onAuthStateChanged(auth, async user => {
+onAuthStateChanged(auth, user => {
   if (!user || !ADMIN_UIDS.has(user.uid)) return;
 
   try {
+    // Sirf tab/button banao. Data tab load hoga jab GST tab pehli baar khulega.
     injectModule();
-    await loadAll();
-    fillSettings();
-    renderInvoices();
-    renderPurchases();
   } catch(err) {
     console.error("GST module load failed:",err);
-    if ($("gstGlobalMessage")) {
-      notify("GST module load nahi hua: "+err.message,true);
-    }
   }
 });
