@@ -1,4 +1,3 @@
-
 import { getApps, initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { firebaseConfig } from "./firebase-config.js";
@@ -236,7 +235,7 @@ function initApp() {
 
     if (
       Number.isFinite(stock) &&
-      stock <= 5 &&
+      stock <= 0 &&
       info
     ) {
 
@@ -689,7 +688,7 @@ function initApp() {
         ) {
 
           return alert(
-            `Only ${plural(stock)} available.`
+            "You have reached the maximum quantity available for this item."
           );
         }
       }
@@ -2151,7 +2150,7 @@ function initApp() {
           ) {
 
             return alert(
-              `Only ${plural(stock)} available.`
+              "You have reached the maximum quantity available for this item."
             );
           }
         }
