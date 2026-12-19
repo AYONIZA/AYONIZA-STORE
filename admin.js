@@ -934,6 +934,7 @@ async function loadProducts() {
     if (stock) stock.innerHTML = `<div class="empty">Loading products...</div>`;
 
     try {
+         await loadCategories();
         const snap = await getDocs(collection(db, "products"));
         products = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
             .sort((a, b) => pName(a).localeCompare(pName(b)));
@@ -1449,6 +1450,94 @@ function fillProductDetailFields(p) {
 
         box.value = labels.map((l) => `${l}: `).join("\n");
         box.focus();
+    });
+})();
+
+// ---------- Dynamic categories (Firestore "categories") ----------
+// Purani categories upar CATEGORY_LABELS / SPEC_TEMPLATES me hain.
+// Naye category yahan se add hote hain, code change nahi chahiye.
+
+const DEFAULT_SPECS = ["Material", "Finish / Plating", "Size", "Weight", "Occasion", "In the box"];
+
+const slugify = (s) => String(s || "").toLowerCase().trim()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+function fillCategorySelect() {
+    const sel = $("productCategoryInput");
+    if (!sel) return;
+    const keep = sel.value;
+    sel.innerHTML = Object.keys(CATEGORY_LABELS)
+        .map((id) => `<option value="${esc(id)}">${esc(CATEGORY_LABELS[id])}</option>`)
+        .join("");
+    if (keep && CATEGORY_LABELS[keep]) sel.value = keep;
+}
+
+async function loadCategories() {
+    try {
+        const snap = await getDocs(collection(db, "categories"));
+        snap.docs.forEach((d) => {
+            const c = d.data();
+            const name = String(c.name || "").trim();
+            if (!name) return;
+            CATEGORY_LABELS[d.id] = name;
+            SPEC_TEMPLATES[d.id] = Array.isArray(c.specs) && c.specs.length ? c.specs : DEFAULT_SPECS;
+        });
+    } catch (err) {
+        console.warn("Categories load nahi hui (rules me 'categories' add karein):", err.message);
+    }
+    fillCategorySelect();
+}
+
+(function addCategoryAdder() {
+    const field = $("productCategoryInput")?.closest(".product-form-field");
+    if (!field || $("newCategoryInput")) return;
+
+    const wrap = document.createElement("div");
+    wrap.style.marginTop = "8px";
+    wrap.innerHTML = `
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input id="newCategoryInput" type="text" maxlength="40"
+          placeholder="Nayi category ka naam (jaise Mangalsutra)" style="flex:1;min-width:180px">
+        <button type="button" id="addCategoryBtn" class="modal-close">+ Add Category</button>
+      </div>
+      <div id="categoryAddMsg" class="extra-message" hidden></div>`;
+    field.appendChild(wrap);
+
+    $("addCategoryBtn").addEventListener("click", async (e) => {
+        const name = $("newCategoryInput").value.trim().replace(/\s+/g, " ");
+        const slug = slugify(name);
+
+        if (!name || !slug) {
+            flash("categoryAddMsg", "Category ka valid naam likhein.", true);
+            return;
+        }
+        if (CATEGORY_LABELS[slug]) {
+            flash("categoryAddMsg", `"${CATEGORY_LABELS[slug]}" category pehle se hai.`, true);
+            return;
+        }
+
+        const btn = e.target;
+        btn.disabled = true;
+        try {
+            await setDoc(doc(db, "categories", slug), {
+                name,
+                specs: DEFAULT_SPECS,
+                createdAt: serverTimestamp()
+            });
+            CATEGORY_LABELS[slug] = name;
+            SPEC_TEMPLATES[slug] = DEFAULT_SPECS;
+            fillCategorySelect();
+            $("productCategoryInput").value = slug;
+            $("newCategoryInput").value = "";
+            flash("categoryAddMsg", `"${name}" category add ho gayi aur select ho gayi.`);
+        } catch (err) {
+            console.error(err);
+            flash("categoryAddMsg", "Category add nahi hui: " + err.message, true);
+        } finally {
+            btn.disabled = false;
+        }
     });
 })();
 
