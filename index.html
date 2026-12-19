@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1561247919165876');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1561247919165876&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+  <title>AYONIZA | Grace of Sita — Timeless Luxury Jewellery</title>
+  <link rel="icon" type="image/jpeg" href="/assets/ayoniza-logo.jpeg">
+  <meta name="description"
+    content="AYONIZA — graceful, timeless anti-tarnish jewellery for women and girls. Explore earrings, necklaces, hathphool, kamarbandh, and bracelets handcrafted with modern elegance.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Karla:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=7.2">
+
+  <!--
+  Home page par products direct render nahi hote; #productsGrid data-source hai.
+  category.html is page ko fetch karke yahin se product cards parse karta hai.
+  Isliye grid hidden rehta hai.
+-->
+  <style>
+    #productsGrid,
+    #noResults {
+      display: none !important;
+    }
+  </style>
+
+  <!-- Clean 'index.html' from browser address bar -->
+  <script>
+    (function () {
+      try {
+        var path = window.location.pathname;
+        if (path.endsWith('/index.html') || path === '/index.html' || path.endsWith('/index') || path === '/index') {
+          var cleanPath = path.replace(/\/index(\.html)?$/, '/') || '/';
+          window.history.replaceState(null, '', cleanPath + window.location.search + window.location.hash);
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+
+<body>
+
+  <!-- ================= ANNOUNCEMENT MARQUEE ================= -->
+  <div class="announcement-bar" role="region" aria-label="Special Offers">
+    <div class="announcement-track">
+      <span>✦ Buy Any 2 &amp; Get 10% Off</span>
+      <span>🎁 Buy Any 3 &amp; Get 15% Off</span>
+      <span>💳 Extra 10% OFF on Prepaid Orders</span>
+      <span>🚚 Free Express Shipping across India</span>
+      <span>✨ 100% Anti-Tarnish &amp; Skin-Friendly</span>
+      <span>✦ Buy Any 2 &amp; Get 10% Off</span>
+      <span>🎁 Buy Any 3 &amp; Get 15% Off</span>
+      <span>💳 Extra 10% OFF on Prepaid Orders</span>
+      <span>🚚 Free Express Shipping across India</span>
+      <span>✨ 100% Anti-Tarnish &amp; Skin-Friendly</span>
+    </div>
+  </div>
+
+  <!-- ================= HEADER / NAVBAR ================= -->
+  <header class="navbar" id="siteHeader">
+    <a href="#home" class="logo-text" aria-label="AYONIZA Home">
+      <span class="logo-brand-name">AYONIZA</span>
+      <span class="logo-sub-tag">GRACE OF SITA</span>
+    </a>
+
+    <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="primaryNav"
+      aria-label="Toggle navigation menu">
+      <span></span><span></span><span></span>
+    </button>
+
+    <nav id="primaryNav" aria-label="Primary Navigation">
+      <a href="category.html?cat=all">Shop all</a>
+      <a href="category.html?cat=earrings">Earrings</a>
+      <a href="category.html?cat=necklaces">Necklaces</a>
+      <a href="category.html?cat=sets">Jewellery sets</a>
+      <a href="#about">Our story</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="nav-icon-btn search-btn" id="openSearchBtn" type="button" aria-label="Search jewellery">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="11" cy="11" r="7.5" />
+          <path d="m20 20-4.2-4.2" />
+        </svg>
+      </button>
+      <a href="category.html?cat=all" class="nav-icon-btn wishlist-btn" aria-label="Wishlist">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path
+            d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+        </svg>
+      </a>
+      <a href="login.html" class="nav-icon-btn user-btn" id="authLink" aria-label="Login / Account"
+        title="Login / Account">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+      </a>
+      <button class="nav-icon-btn cart-icon-btn cart-btn" id="openCartBtn" type="button"
+        aria-label="Open shopping cart">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+          <path d="M3 6h18" />
+          <path d="M16 10a4 4 0 0 1-8 0" />
+        </svg>
+        <span class="cart-badge" id="cartCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Search Overlay / Input -->
+  <div id="searchBar" role="search">
+    <input type="text" id="searchInput" placeholder="Search jewellery... (e.g. floral earrings, kamarbandh, hathphool)">
+  </div>
+
+  <main>
+
+    <!-- ================= HERO SECTION ================= -->
+    <section id="home" class="hero hero--fullwidth" aria-label="Introduction">
+      <div class="hero-fullwidth-wrapper">
+        <!-- Full-Width Luxury Image -->
+        <img src="assets/hero-luxury.jpg" alt="AYONIZA — Luxury Gold Jewellery" class="hero-fullwidth-img"
+          fetchpriority="high">
+
+        <!-- Luxury Editorial Scrim for Crystal Readability -->
+        <div class="hero-fullwidth-scrim" aria-hidden="true"></div>
+
+        <!-- Top Right Tag -->
+        <div class="hero-corner-tag">
+          <span>✨ 18K Tone Lustre</span>
+        </div>
+
+        <!-- Overlaid Brand Editorial Content -->
+        <div class="hero-content-overlay">
+          <div class="hero-pill-badge">
+            <span class="pill-sparkle">✦</span>
+            <span>THE GRACE OF SITA</span>
+            <span class="pill-sparkle">✦</span>
+          </div>
+
+          <h1 class="hero-heading">
+            Jewellery that feels <span class="hero-highlight">uniquely yours.</span>
+          </h1>
+
+          <p class="hero-description">
+            Discover graceful jewellery pieces designed to add a refined touch to every look.
+          </p>
+
+          <div class="buttons">
+            <a class="btn primary hero-btn-primary" href="#shop">
+              <span>Shop Collection</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </a>
+            <a class="btn secondary hero-btn-secondary" href="https://wa.me/919203703177" target="_blank"
+              rel="noopener">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path
+                  d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+              </svg>
+              <span>WhatsApp Us</span>
+            </a>
+          </div>
+
+          <div class="hero-perks">
+            <div class="hero-perk-card">
+              <div class="perk-icon">✦</div>
+              <span>100% Anti-Tarnish</span>
+            </div>
+            <div class="hero-perk-card">
+              <div class="perk-icon">🌿</div>
+              <span>Skin-Friendly</span>
+            </div>
+            <div class="hero-perk-card">
+              <div class="perk-icon">🚚</div>
+              <span>Free Express Delivery</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CURATED SILHOUETTES STRIP ================= -->
+    <section class="collection-strip" aria-label="Curated Silhouettes">
+      <div class="collection-strip-header text-center">
+        <p class="silhouettes-sub-title">A LITTLE SOMETHING FOR EVERY YOU</p>
+        <h2 class="silhouettes-main-heading">Find your kind of beautiful.</h2>
+      </div>
+      <div class="collection-strip-track">
+        <a href="category.html?cat=earrings" class="collection-tile">
+          <div class="collection-tile-arch"><img src="assets/earring-1.jpg" alt="Earrings"></div>
+          <span class="collection-tile-label">Earrings &rarr;</span>
+        </a>
+        <a href="category.html?cat=necklaces" class="collection-tile">
+          <div class="collection-tile-arch"><img src="assets/necklace-1.jpg" alt="Necklaces"></div>
+          <span class="collection-tile-label">Necklaces &rarr;</span>
+        </a>
+        <a href="category.html?cat=bracelets" class="collection-tile">
+          <div class="collection-tile-arch"><img src="assets/pink%20bracelet.jpg" alt="Bracelets"></div>
+          <span class="collection-tile-label">Bracelets &rarr;</span>
+        </a>
+        <a href="category.html?cat=sets" class="collection-tile">
+          <div class="collection-tile-arch"><img src="assets/jewellery-set-1-1.jpg" alt="Jewellery Sets"></div>
+          <span class="collection-tile-label">Jewellery Sets &rarr;</span>
+        </a>
+        <a href="category.html?cat=kamarbandh" class="collection-tile">
+          <div class="collection-tile-arch"><img src="assets/kamarbandh-1.png" alt="Kamarbandh"></div>
+          <span class="collection-tile-label">Kamarbandh &rarr;</span>
+        </a>
+        <a href="category.html?cat=hathphool" class="collection-tile">
+          <div class="collection-tile-arch"><img src="assets/hathphool-infinity.png" alt="Hathphool"></div>
+          <span class="collection-tile-label">Hathphool &rarr;</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ================= TRUST & CRAFTSMANSHIP ================= -->
+    <section class="trust-strip" aria-label="Why Shop With Ayoniza">
+      <div class="trust-item">
+        <div class="trust-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <polygon
+              points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+          </svg>
+        </div>
+        <h4>Anti-Tarnish Lustre</h4>
+        <p>Resistant to water, perfume and daily sweat. Crafted for everyday sparkle.</p>
+      </div>
+
+      <div class="trust-item">
+        <div class="trust-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+        </div>
+        <h4>Skin-Friendly &amp; Pure</h4>
+        <p>100% hypoallergenic, nickel-free &amp; lead-free alloys gentle on delicate skin.</p>
+      </div>
+
+      <div class="trust-item">
+        <div class="trust-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="1" y="3" width="15" height="13" rx="2" />
+            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+            <circle cx="5.5" cy="18.5" r="2.5" />
+            <circle cx="18.5" cy="18.5" r="2.5" />
+          </svg>
+        </div>
+        <h4>Express Pan-India Shipping</h4>
+        <p>Prompt dispatch within 24 hours with real-time order tracking.</p>
+      </div>
+
+      <div class="trust-item">
+        <div class="trust-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+        </div>
+        <h4>100% Secure Checkout</h4>
+        <p>Encrypted UPI, Cards, NetBanking, and instant payment processing.</p>
+      </div>
+    </section>
+
+    <!-- ================= SHOP COLLECTIONS ================= -->
+    <section id="shop" class="shop-section">
+      <div class="section-title">
+        <p class="small-title">The Ayoniza Lookbook</p>
+        <h2>Explore Collections</h2>
+        <p>Discover thoughtfully designed jewellery curated for modern celebrations, college days, and festive evenings.
+        </p>
+      </div>
+
+      <!-- CATEGORIES LOOKBOOK GRID (4 IN ONE ROW) -->
+      <div class="category-grid" id="categoryGrid">
+        <!-- Row 1: Core Jewellery -->
+        <a class="category-tile" href="category.html?cat=earrings">
+          <div class="category-tile-media">
+            <img src="assets/earring-1.jpg" alt="Earrings Collection" loading="lazy">
+            <span class="cat-chip-tag">✨ Anti-Tarnish</span>
+          </div>
+          <div class="category-tile-caption">
+            <div class="cat-caption-info">
+              <h3 class="cat-name">Earrings</h3>
+              <p class="cat-subtitle">Studs, hoops &amp; floral drops</p>
+            </div>
+            <span class="cat-action-btn" aria-hidden="true">
+              <span>Explore</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </span>
+          </div>
+        </a>
+
+        <a class="category-tile" href="category.html?cat=necklaces">
+          <div class="category-tile-media">
+            <img src="assets/necklace-1.jpg" alt="Necklaces Collection" loading="lazy">
+            <span class="cat-chip-tag">🌿 18K Polish</span>
+          </div>
+          <div class="category-tile-caption">
+            <div class="cat-caption-info">
+              <h3 class="cat-name">Necklaces</h3>
+              <p class="cat-subtitle">Pendants, chokers &amp; chains</p>
+            </div>
+            <span class="cat-action-btn" aria-hidden="true">
+              <span>Explore</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </span>
+          </div>
+        </a>
+
+        <a class="category-tile" href="category.html?cat=bracelets">
+          <div class="category-tile-media">
+            <img src="assets/pink%20bracelet.jpg" alt="Bracelets Collection" loading="lazy">
+            <span class="cat-chip-tag">✦ Delicate Fit</span>
+          </div>
+          <div class="category-tile-caption">
+            <div class="cat-caption-info">
+              <h3 class="cat-name">Bracelets</h3>
+              <p class="cat-subtitle">Charm chains &amp; cuffs</p>
+            </div>
+            <span class="cat-action-btn" aria-hidden="true">
+              <span>Explore</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </span>
+          </div>
+        </a>
+
+        <a class="category-tile" href="category.html?cat=sets">
+          <div class="category-tile-media">
+            <img src="assets/jewellery-set-1-1.jpg" alt="Jewellery Sets Collection" loading="lazy">
+            <span class="cat-chip-tag">👑 Festive &amp; Bridal</span>
+          </div>
+          <div class="category-tile-caption">
+            <div class="cat-caption-info">
+              <h3 class="cat-name">Jewellery Sets</h3>
+              <p class="cat-subtitle">Necklace &amp; earring sets</p>
+            </div>
+            <span class="cat-action-btn" aria-hidden="true">
+              <span>Explore</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </span>
+          </div>
+        </a>
+
+        <!-- Row 2: Signature & Statement -->
+        <a class="category-tile" href="category.html?cat=kamarbandh">
+          <div class="category-tile-media">
+            <img src="assets/kamarbandh-1.png" alt="Kamarbandh Collection" loading="lazy">
+            <span class="cat-chip-tag">✨ Saree Waistbands</span>
+          </div>
+          <div class="category-tile-caption">
+            <div class="cat-caption-info">
+              <h3 class="cat-name">Kamarbandh</h3>
+              <p class="cat-subtitle">Graceful festive waist chains</p>
+            </div>
+            <span class="cat-action-btn" aria-hidden="true">
+              <span>Explore</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </span>
+          </div>
+        </a>
+
+        <a class="category-tile" href="category.html?cat=hathphool">
+          <div class="category-tile-media">
+            <img src="assets/hathphool-black-beads.png" alt="Hathphool Collection" loading="lazy">
+            <span class="cat-chip-tag">✦ Artisan Chains</span>
+          </div>
+          <div class="category-tile-caption">
+            <div class="cat-caption-info">
+              <h3 class="cat-name">Hathphool</h3>
+              <p class="cat-subtitle">Ornate hand chains &amp; rings</p>
+            </div>
+            <span class="cat-action-btn" aria-hidden="true">
+              <span>Explore</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </span>
+          </div>
+        </a>
+
+        <a class="category-tile" href="category.html?cat=anklets">
+          <div class="category-tile-media">
+            <img src="assets/anklets.jpg" alt="Anklets Collection" loading="lazy">
+            <span class="cat-chip-tag">✦ Graceful Charms</span>
+          </div>
+          <div class="category-tile-caption">
+            <div class="cat-caption-info">
+              <h3 class="cat-name">Anklets</h3>
+              <p class="cat-subtitle">Subtle chains &amp; tinkling pearls</p>
+            </div>
+            <span class="cat-action-btn" aria-hidden="true">
+              <span>Explore</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </span>
+          </div>
+        </a>
+
+        <a class="category-tile" href="category.html?cat=rings">
+          <div class="category-tile-media">
+            <img src="assets/rings.jpg" alt="Rings Collection" loading="lazy">
+            <span class="cat-chip-tag">✨ Stackable 18K</span>
+          </div>
+          <div class="category-tile-caption">
+            <div class="cat-caption-info">
+              <h3 class="cat-name">Rings</h3>
+              <p class="cat-subtitle">Stackables &amp; statement bands</p>
+            </div>
+            <span class="cat-action-btn" aria-hidden="true">
+              <span>Explore</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </span>
+          </div>
+        </a>
+      </div>
+
+      <!-- PRODUCT DATA SOURCE (home par hidden; category.html yahin se fetch karta hai) -->
+      <div class="products-grid" id="productsGrid" hidden>
+        <article class="product-card" data-category="earrings" data-discount="25" data-stock="5">
+          <div class="product-image"><img src="assets/earring-1.jpg" alt="Pink Bloom Pearl Hoops" loading="lazy"></div>
+          <div class="product-info">
+            <p class="product-category">Earrings</p>
+            <h3>Pink Bloom Pearl Hoops</h3>
+            <p class="product-description">Elegant floral-inspired hoops with pearl and soft pink detailing.</p>
+            <div class="product-bottom">
+              <span class="product-price" data-price="199">₹199</span>
+              <div class="product-actions">
+                <button class="add-cart-btn" data-id="pink-bloom-pearl-hoops" data-name="Pink Bloom Pearl Hoops"
+                  data-price="199" data-image="assets/earring-1.jpg">Add to Cart</button>
+                <button class="product-button buy-now-btn" data-id="pink-bloom-pearl-hoops"
+                  data-name="Pink Bloom Pearl Hoops" data-price="199" data-image="assets/earring-1.jpg">Buy Now</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="product-card" data-category="earrings" data-discount="20" data-stock="5">
+          <div class="product-image"><img src="assets/earring-2.jpg" alt="Pink Tulip Bloom Earrings" loading="lazy">
+          </div>
+          <div class="product-info">
+            <p class="product-category">Earrings</p>
+            <h3>Pink Tulip Bloom Earrings</h3>
+            <p class="product-description">Beautiful floral earrings featuring soft pink petals and green leaf accents.
+            </p>
+            <div class="product-bottom">
+              <span class="product-price" data-price="199">₹199</span>
+              <div class="product-actions">
+                <button class="add-cart-btn" data-id="pink-tulip-bloom-earrings" data-name="Pink Tulip Bloom Earrings"
+                  data-price="199" data-image="assets/earring-2.jpg">Add to Cart</button>
+                <button class="product-button buy-now-btn" data-id="pink-tulip-bloom-earrings"
+                  data-name="Pink Tulip Bloom Earrings" data-price="199" data-image="assets/earring-2.jpg">Buy
+                  Now</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="product-card" data-category="earrings" data-discount="30" data-stock="5">
+          <div class="product-image"><img src="assets/earring-3.jpg" alt="Pearl Bow Crystal Studs" loading="lazy"></div>
+          <div class="product-info">
+            <p class="product-category">Earrings</p>
+            <h3>Pearl Bow Crystal Studs</h3>
+            <p class="product-description">Classic pearl drop earrings with a delicate sparkling bow design.</p>
+            <div class="product-bottom">
+              <span class="product-price" data-price="199">₹199</span>
+              <div class="product-actions">
+                <button class="add-cart-btn" data-id="pearl-bow-crystal-studs" data-name="Pearl Bow Crystal Studs"
+                  data-price="199" data-image="assets/earring-3.jpg">Add to Cart</button>
+                <button class="product-button buy-now-btn" data-id="pearl-bow-crystal-studs"
+                  data-name="Pearl Bow Crystal Studs" data-price="199" data-image="assets/earring-3.jpg">Buy
+                  Now</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="product-card" data-category="earrings" data-discount="22" data-stock="5">
+          <div class="product-image"><img src="assets/earring-4.jpg" alt="Golden Leaf Pearl Earrings" loading="lazy">
+          </div>
+          <div class="product-info">
+            <p class="product-category">Earrings</p>
+            <h3>Golden Leaf Pearl Earrings</h3>
+            <p class="product-description">Elegant gold-toned leaf earrings finished with sparkling details and pearls.
+            </p>
+            <div class="product-bottom">
+              <span class="product-price" data-price="199">₹199</span>
+              <div class="product-actions">
+                <button class="add-cart-btn" data-id="golden-leaf-pearl-earrings" data-name="Golden Leaf Pearl Earrings"
+                  data-price="199" data-image="assets/earring-4.jpg">Add to Cart</button>
+                <button class="product-button buy-now-btn" data-id="golden-leaf-pearl-earrings"
+                  data-name="Golden Leaf Pearl Earrings" data-price="199" data-image="assets/earring-4.jpg">Buy
+                  Now</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="product-card" data-category="earrings" data-discount="20" data-stock="5">
+          <div class="product-image"><img src="assets/earring-chunky-gold.webp" alt="Chunky Gold Hoop Earrings"
+              width="600" height="600" loading="lazy"></div>
+          <div class="product-info">
+            <p class="product-category">Earrings</p>
+            <h3>Chunky Gold Hoop Earrings</h3>
+            <p class="product-description">Bold gold-tone chunky earrings in square, heart, crescent and teardrop
+              designs. Anti-tarnish, lightweight and perfect for daily wear.</p>
+            <div class="product-bottom">
+              <span class="product-price" data-price="299">₹299</span>
+              <div class="product-actions">
+                <button class="add-cart-btn" data-id="chunky-gold-hoop-earrings" data-name="Chunky Gold Hoop Earrings"
+                  data-price="299" data-image="assets/earring-chunky-gold.webp">Add to Cart</button>
+                <button class="product-button buy-now-btn" data-id="chunky-gold-hoop-earrings"
+                  data-name="Chunky Gold Hoop Earrings" data-price="299"
+                  data-image="assets/earring-chunky-gold.webp">Buy Now</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="product-card" data-category="sets" data-discount="22" data-stock="5">
+          <div class="product-image"><img src="assets/jewellery-set-1-1.jpg"
+              alt="Oxidised Silver Chandbali Jewellery Set" loading="lazy"></div>
+          <div class="product-info">
+            <p class="product-category">Jewellery Sets</p>
+            <h3>Oxidised Silver Chandbali Jewellery Set</h3>
+            <p class="product-description">Traditional oxidised silver chandbali necklace and earrings set with mirror
+              accents and ghungroo drops.</p>
+            <div class="product-bottom">
+              <span class="product-price" data-price="419">₹419</span>
+              <div class="product-actions">
+                <button class="add-cart-btn" data-id="oxidised-silver-chandbali-jewellery-set"
+                  data-name="Oxidised Silver Chandbali Jewellery Set" data-price="419"
+                  data-image="assets/jewellery-set-1-1.jpg">Add to Cart</button>
+                <button class="product-button buy-now-btn" data-id="oxidised-silver-chandbali-jewellery-set"
+                  data-name="Oxidised Silver Chandbali Jewellery Set" data-price="419"
+                  data-image="assets/jewellery-set-1-1.jpg">Buy Now</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="product-card" data-category="kamarbandh" data-discount="28" data-stock="5">
+          <div class="product-image"><img src="assets/kamarbandh-1.png" alt="Golden Star Charm Kamarbandh"
+              loading="lazy"></div>
+          <div class="product-info">
+            <p class="product-category">Kamarbandh</p>
+            <h3>Golden Star Charm Kamarbandh</h3>
+            <p class="product-description">Elegant layered kamarbandh with delicate star-shaped charms.</p>
+            <div class="product-bottom">
+              <span class="product-price" data-price="239">₹239</span>
+              <div class="product-actions">
+                <button class="add-cart-btn" data-id="golden-star-charm-kamarbandh"
+                  data-name="Golden Star Charm Kamarbandh" data-price="239" data-image="assets/kamarbandh-1.png">Add to
+                  Cart</button>
+                <button class="product-button buy-now-btn" data-id="golden-star-charm-kamarbandh"
+                  data-name="Golden Star Charm Kamarbandh" data-price="239" data-image="assets/kamarbandh-1.png">Buy
+                  Now</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="product-card" data-category="kamarbandh" data-discount="24" data-stock="5">
+          <div class="product-image"><img src="assets/kamarbandh-2.png" alt="Silver Star Charm Kamarbandh"
+              loading="lazy"></div>
+          <div class="product-info">
+            <p class="product-category">Kamarbandh</p>
+            <h3>Silver Star Charm Kamarbandh</h3>
+            <p class="product-description">Delicate silver-tone kamarbandh featuring tiny star charms.</p>
+            <div class="product-bottom">
+              <span class="product-price" data-price="249">₹249</span>
+              <div class="product-actions">
+                <button class="add-cart-btn" data-id="silver-star-charm-kamarbandh"
+                  data-name="Silver Star Charm Kamarbandh" data-price="249" data-image="assets/kamarbandh-2.png">Add to
+                  Cart</button>
+                <button class="product-button buy-now-btn" data-id="silver-star-charm-kamarbandh"
+                  data-name="Silver Star Charm Kamarbandh" data-price="249" data-image="assets/kamarbandh-2.png">Buy
+                  Now</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="product-card" data-category="necklaces" data-discount="25" data-stock="5">
+          <div class="product-image"><img src="assets/necklace-1.jpg" alt="Golden Heart Pendant Necklace"
+              loading="lazy"></div>
+          <div class="product-info">
+            <p class="product-category">Necklaces</p>
+            <h3>Golden Heart Pendant Necklace</h3>
+            <p class="product-description">Delicate gold-tone necklace with an elegant open heart pendant.</p>
+            <div class="product-bottom">
+              <span class="product-price" data-price="249">₹249</span>
+              <div class="product-actions">
+                <button class="add-cart-btn" data-id="golden-heart-pendant-necklace"
+                  data-name="Golden Heart Pendant Necklace" data-price="249" data-image="assets/necklace-1.jpg">Add to
+                  Cart</button>
+                <button class="product-button buy-now-btn" data-id="golden-heart-pendant-necklace"
+                  data-name="Golden Heart Pendant Necklace" data-price="249" data-image="assets/necklace-1.jpg">Buy
+                  Now</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="product-card" data-category="hathphool" data-discount="20" data-stock="5">
+          <div class="product-image"><img src="assets/hathphool_3_beads.png" alt="Pearl Hand Chain Hathphool"
+              loading="lazy"></div>
+          <div class="product-info">
+            <p class="product-category">Hathphool</p>
+            <h3>Pearl Hand Chain Hathphool</h3>
+            <p class="product-description">Minimal and elegant gold-plated hand chain with three premium pearls.</p>
+            <div class="product-bottom">
+              <span class="product-price" data-price="199">₹199</span>
+              <div class="product-actions">
+                <button class="add-cart-btn" data-id="pearl-hand-chain-hathphool" data-name="Pearl Hand Chain Hathphool"
+                  data-price="199" data-image="assets/hathphool_3_beads.png">Add to Cart</button>
+                <button class="product-button buy-now-btn" data-id="pearl-hand-chain-hathphool"
+                  data-name="Pearl Hand Chain Hathphool" data-price="199" data-image="assets/hathphool_3_beads.png">Buy
+                  Now</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="product-card" data-category="hathphool" data-discount="22" data-stock="5">
+          <div class="product-image"><img src="assets/hathphool-pearl-chain.png" alt="Multi Pearl Hand Chain Hathphool"
+              loading="lazy"></div>
+          <div class="product-info">
+            <p class="product-category">Hathphool</p>
+            <h3>Multi Pearl Hand Chain Hathphool</h3>
+            <p class="product-description">Graceful gold-tone hand chain lined with delicate pearls.</p>
+            <div class="product-bottom">
+              <span class="product-price" data-price="199">₹199</span>
+              <div class="product-actions">
+                <button class="add-cart-btn" data-id="multi-pearl-hand-chain-hathphool"
+                  data-name="Multi Pearl Hand Chain Hathphool" data-price="199"
+                  data-image="assets/hathphool-pearl-chain.png">Add to Cart</button>
+                <button class="product-button buy-now-btn" data-id="multi-pearl-hand-chain-hathphool"
+                  data-name="Multi Pearl Hand Chain Hathphool" data-price="199"
+                  data-image="assets/hathphool-pearl-chain.png">Buy Now</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="product-card" data-category="hathphool" data-discount="20" data-stock="5">
+          <div class="product-image"><img src="assets/hathphool-black-beads.png" alt="Black Bead Hand Chain Hathphool"
+              loading="lazy"></div>
+          <div class="product-info">
+            <p class="product-category">Hathphool</p>
+            <h3>Black Bead Hand Chain Hathphool</h3>
+            <p class="product-description">Minimal gold-tone hand chain with a row of glossy black beads.</p>
+            <div class="product-bottom">
+              <span class="product-price" data-price="199">₹199</span>
+              <div class="product-actions">
+                <button class="add-cart-btn" data-id="black-bead-hand-chain-hathphool"
+                  data-name="Black Bead Hand Chain Hathphool" data-price="199"
+                  data-image="assets/hathphool-black-beads.png">Add to Cart</button>
+                <button class="product-button buy-now-btn" data-id="black-bead-hand-chain-hathphool"
+                  data-name="Black Bead Hand Chain Hathphool" data-price="199"
+                  data-image="assets/hathphool-black-beads.png">Buy Now</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="product-card" data-category="hathphool" data-discount="25" data-stock="5">
+          <div class="product-image"><img src="assets/hathphool-infinity.png"
+              alt="Gold Infinity Hand Bracelet Hathphool" loading="lazy"></div>
+          <div class="product-info">
+            <p class="product-category">Hathphool</p>
+            <h3>Gold Infinity Hand Bracelet</h3>
+            <p class="product-description">Timeless gold-tone hathphool with an infinity charm and adjustable fit.</p>
+            <div class="product-bottom">
+              <span class="product-price" data-price="199">₹199</span>
+              <div class="product-actions">
+                <button class="add-cart-btn" data-id="gold-infinity-hand-bracelet"
+                  data-name="Gold Infinity Hand Bracelet" data-price="199"
+                  data-image="assets/hathphool-infinity.png">Add to Cart</button>
+                <button class="product-button buy-now-btn" data-id="gold-infinity-hand-bracelet"
+                  data-name="Gold Infinity Hand Bracelet" data-price="199"
+                  data-image="assets/hathphool-infinity.png">Buy Now</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <p class="no-results" id="noResults" hidden>No pieces in this category yet — check back soon.</p>
+    </section>
+
+    <!-- ================= THE AYONIZA STORY ================= -->
+    <section id="about" class="about" aria-label="Brand Philosophy">
+      <div class="about-editorial-wrap">
+        <div class="about-editorial-content">
+          <div class="about-badge">
+            <span class="about-badge-sparkle">✦</span>
+            <span>About Ayoniza</span>
+            <span class="about-badge-sparkle">✦</span>
+          </div>
+          <h2 class="about-heading">Grace of <span class="gold-italic">Sita</span></h2>
+          <p class="about-lead-text">
+            AYONIZA is a jewellery brand created for women and girls who love timeless elegance with a modern touch.
+          </p>
+          <p class="about-body-text">
+            We believe jewellery is more than an accessory. It is a beautiful expression of personality, confidence and
+            grace.
+          </p>
+
+          <div class="about-pillars-grid">
+            <div class="about-pillar-card">
+              <div class="about-pillar-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path
+                    d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                </svg>
+              </div>
+              <div class="about-pillar-info">
+                <strong>Timeless Dignity</strong>
+                <span>Poised, modern Indian grace</span>
+              </div>
+            </div>
+
+            <div class="about-pillar-card">
+              <div class="about-pillar-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+              </div>
+              <div class="about-pillar-info">
+                <strong>Anti-Tarnish Polish</strong>
+                <span>Skin-friendly 18K lasting luster</span>
+              </div>
+            </div>
+
+            <div class="about-pillar-card">
+              <div class="about-pillar-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+              </div>
+              <div class="about-pillar-info">
+                <strong>Weightless Comfort</strong>
+                <span>Delightfully light for dawn to dusk</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="about-action-row">
+            <a class="btn primary about-cta-btn" href="category.html?cat=all">
+              <span>Explore Collection</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </a>
+            <div class="about-trust-tag">
+              <span class="trust-dot"></span>
+              <span>100% Anti-Tarnish • Skin Friendly</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= REVIEWS / SOCIAL PROOF ================= -->
+    <section id="reviews" class="reviews-grid-section" aria-label="Customer Reviews">
+      <p class="small-title">Real Words • Real Love</p>
+      <h2 style="font-size: clamp(2.2rem, 4vw, 3rem); margin-bottom: 0.6rem;">Loved by Women Across India</h2>
+      <p class="reviews-subtitle">See genuine unboxing moments and feedback shared with our WhatsApp team.</p>
+
+      <div class="reviews-grid reviews-grid--shots">
+        <!-- Review 1 -->
+        <div class="review-tile review-tile--shot">
+          <div class="review-card-header">
+            <div class="review-stars-row">★★★★★</div>
+            <span class="review-verified-pill">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+              </svg>
+              Verified Buyer
+            </span>
+          </div>
+
+          <div class="review-photo-frame">
+            <img src="assets/review-photo-1.jpg" alt="Customer unboxing photo: pearl necklace and daisy earrings set"
+              loading="lazy">
+            <span class="photo-tag">📸 Customer Unboxing</span>
+          </div>
+
+          <div class="review-bubble-wrap">
+            <img src="assets/review-msg-1.jpg" alt="WhatsApp feedback: Product was good and quality are also nice"
+              class="review-chat-img" loading="lazy">
+          </div>
+
+          <div class="review-meta">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+            </svg>
+            <span>Verified WhatsApp Customer</span>
+          </div>
+        </div>
+
+        <!-- Review 2 -->
+        <div class="review-tile review-tile--shot">
+          <div class="review-card-header">
+            <div class="review-stars-row">★★★★★</div>
+            <span class="review-verified-pill">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+              </svg>
+              Verified Buyer
+            </span>
+          </div>
+
+          <div class="review-photo-frame">
+            <img src="assets/review-photo-2.jpg" alt="Customer photo: sister wearing gifted pink heart bracelet"
+              loading="lazy">
+            <span class="photo-tag">🎁 Gift Surprise Unboxing</span>
+          </div>
+
+          <div class="review-bubble-wrap">
+            <img src="assets/review-whatsapp-2.jpg" alt="WhatsApp message: Meri bhan ko bahut pasand aya"
+              class="review-chat-img" loading="lazy">
+          </div>
+
+          <div class="review-meta">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+            </svg>
+            <span>Verified WhatsApp Customer</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= SITE FOOTER ================= -->
+  <footer class="site-footer">
+    <div class="footer-top">
+
+      <!-- Column 1: Brand & Contact -->
+      <div class="footer-col footer-brand-col">
+        <a href="#home" class="footer-logo">AYONIZA</a>
+        <p class="footer-tagline">Grace of Sita</p>
+        <div class="footer-contact">
+          <span class="footer-contact-line">📍 Address: Indore, Madhya Pradesh, India</span>
+          <span class="footer-contact-line">📞 Helpline: <a href="tel:+919203703177">+91 92037 03177</a></span>
+          <span class="footer-contact-line">✉️ Email: <a href="mailto:ayoniza.support@gmail.com">ayoniza.support@gmail.com</a></span>
+        </div>
+        <div class="footer-socials">
+          <a href="https://www.instagram.com/_ayoniza_/" target="_blank" rel="noopener" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+            </svg>
+          </a>
+          <a href="https://wa.me/919203703177" target="_blank" rel="noopener" aria-label="WhatsApp">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path
+                d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Column 2: Customer Care -->
+      <div class="footer-col footer-col-care">
+        <h4>Customer Care</h4>
+        <a href="return-policy.html">Return &amp; Exchange Policy</a>
+        <a href="track-order.html">Track Your Order</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="terms-and-conditions.html">Terms &amp; Conditions</a>
+      </div>
+
+      <!-- Column 3: Shop by Category -->
+      <div class="footer-col footer-col-shop">
+        <h4>Shop by Category</h4>
+        <div class="footer-cat-links">
+          <a href="category.html?cat=all">All Jewellery</a>
+          <a href="category.html?cat=earrings">Earrings</a>
+          <a href="category.html?cat=bracelets">Bracelets</a>
+          <a href="category.html?cat=sets">Jewellery Sets</a>
+          <a href="category.html?cat=kamarbandh">Kamarbandh</a>
+          <a href="category.html?cat=necklaces">Necklaces</a>
+          <a href="category.html?cat=hathphool">Hathphool</a>
+        </div>
+      </div>
+
+      <!-- Column 4: Quick Links -->
+      <div class="footer-col footer-col-links">
+        <h4>Quick Links</h4>
+        <a href="#home">Home</a>
+        <a href="#shop">Shop Collection</a>
+        <a href="#about">The Ayoniza Story</a>
+        <a href="#reviews">Customer Reviews</a>
+        <a href="my-orders.html">My Orders</a>
+      </div>
+
+    </div>
+
+    <!-- Divider Line -->
+    <div class="footer-divider-line"></div>
+
+    <!-- Copyright -->
+    <p class="footer-bottom">
+      © 2026 AYONIZA. All rights reserved. Grace of Sita.
+    </p>
+  </footer>
+
+  <!-- ================= FLOATING WHATSAPP BUTTON ================= -->
+  <a class="whatsapp-float" href="https://wa.me/919203703177" target="_blank" rel="noopener"
+    aria-label="Chat with Ayoniza styling concierge on WhatsApp">
+    <svg viewBox="0 0 24 24" fill="currentColor">
+      <path
+        d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.6 14.3c-.2.7-1.4 1.3-2 1.4-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-3-1.3-5-4.3-5.1-4.5-.1-.2-1.2-1.6-1.2-3.1s.8-2.2 1-2.5c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5.2.5.7 1.8.8 1.9.1.2.1.3 0 .5-.1.2-.1.3-.3.5-.1.2-.3.3-.4.5-.2.2-.3.4-.1.7.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1.2-.2.7-.8.9-1.1.2-.2.4-.2.6-.1.2.1 1.5.7 1.8.8.3.1.5.2.5.3.1.2.1.6-.1 1.1z" />
+    </svg>
+  </a>
+
+  <!-- ================= CART DRAWER ================= -->
+  <div class="cart-overlay" id="cartOverlay"></div>
+
+  <aside class="cart-drawer" id="cartDrawer" aria-hidden="true" role="dialog" aria-labelledby="cartDrawerTitle">
+    <div class="cart-header">
+      <div>
+        <p class="small-title">Your Curated Bag</p>
+        <h3 id="cartDrawerTitle">Shopping Bag</h3>
+      </div>
+      <button class="close-cart" id="closeCartBtn" type="button" aria-label="Close cart">×</button>
+    </div>
+
+    <div class="cart-items" id="cartItems">
+      <p class="cart-empty" id="cartEmpty">Your shopping bag is currently empty.</p>
+    </div>
+
+    <div class="cart-footer">
+      <div class="cart-total-row">
+        <span>Subtotal</span>
+        <strong id="cartTotal">₹0</strong>
+      </div>
+      <p class="cart-note">Taxes and express delivery included. Complete payment securely via UPI or Card.</p>
+      <button class="checkout-btn" id="checkoutBtn" type="button">Proceed to Checkout</button>
+      <button class="continue-btn" id="continueShoppingBtn" type="button">Continue Shopping</button>
+    </div>
+  </aside>
+
+  <!-- ================= CHECKOUT MODAL ================= -->
+  <div class="checkout-overlay" id="checkoutOverlay"></div>
+
+  <div class="checkout-modal" id="checkoutModal" aria-hidden="true" role="dialog" aria-labelledby="checkoutTitle">
+    <div class="checkout-header">
+      <button class="checkout-back" id="checkoutBack" type="button" aria-label="Back to previous step" hidden>←</button>
+      <h3 id="checkoutTitle">Delivery Address</h3>
+      <button class="checkout-close" id="checkoutClose" type="button" aria-label="Close checkout">×</button>
+    </div>
+
+    <div class="checkout-steps" id="checkoutSteps">
+      <div class="step-item active" data-step="1"><span class="step-circle">1</span><span
+          class="step-label">Address</span></div>
+      <div class="step-line"></div>
+      <div class="step-item" data-step="2"><span class="step-circle">2</span><span class="step-label">Confirm</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step-item" data-step="3"><span class="step-circle">3</span><span class="step-label">Payment</span>
+      </div>
+    </div>
+
+    <div class="checkout-body">
+      <!-- STEP 1: ADDRESS -->
+      <form class="checkout-step" id="checkoutForm" novalidate>
+        <label>Full Name
+          <input type="text" id="custName" name="custName" required autocomplete="name"
+            placeholder="Enter recipient full name">
+        </label>
+        <label>Mobile Number
+          <input type="tel" id="custMobile" name="custMobile" required inputmode="numeric" pattern="[0-9]{10}"
+            placeholder="10-digit mobile number" autocomplete="tel">
+        </label>
+        <label>Delivery Address
+          <input type="text" id="custAddress" name="custAddress" required
+            placeholder="House/Flat no., Street, Apartment/Area" autocomplete="address-line1">
+        </label>
+        <label>Landmark <span class="optional">(optional)</span>
+          <input type="text" id="custLandmark" name="custLandmark" placeholder="Near temple, school, or landmark"
+            autocomplete="address-line2">
+        </label>
+        <div class="form-row">
+          <label>City
+            <input type="text" id="custCity" name="custCity" required autocomplete="address-level2" placeholder="City">
+          </label>
+          <label>State
+            <input type="text" id="custState" name="custState" required autocomplete="address-level1"
+              placeholder="State">
+          </label>
+        </div>
+        <div class="form-row">
+          <label>PIN Code
+            <input type="text" id="custPin" name="custPin" required inputmode="numeric" pattern="[0-9]{6}"
+              autocomplete="postal-code" placeholder="6-digit PIN">
+          </label>
+          <label>Country
+            <input type="text" id="custCountry" name="custCountry" required value="India" autocomplete="country-name"
+              readonly>
+          </label>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="saveInfo" name="saveInfo">
+          Save this delivery address for my future orders
+        </label>
+        <button type="submit" class="btn primary checkout-continue">Continue to Summary</button>
+      </form>
+
+      <!-- STEP 2: CONFIRM -->
+      <div class="checkout-step" id="checkoutConfirmStep" hidden>
+        <div class="confirm-address-box">
+          <div class="confirm-address-top">
+            <strong id="confirmName"></strong>
+            <button type="button" class="change-link" id="changeAddressBtn">Edit Address</button>
+          </div>
+          <p class="confirm-address-line" id="confirmAddressLine"></p>
+          <p class="confirm-phone-line">📞 <span id="confirmPhoneLine"></span></p>
+        </div>
+        <div class="order-summary" id="confirmOrderSummary"></div>
+        <div class="order-total-row">
+          <span>Order Total</span>
+          <strong id="confirmOrderTotal">₹0</strong>
+        </div>
+        <button type="button" class="btn primary checkout-continue" id="confirmContinueBtn">Proceed to Payment</button>
+      </div>
+
+      <!-- STEP 3: PAYMENT -->
+      <div class="checkout-step" id="checkoutPaymentStep" hidden>
+        <div class="payment-info-box">
+          <p class="payment-methods-line">100% Encrypted &amp; Secure Payment</p>
+          <div style="text-align:center; padding:20px 10px;">
+            <div style="font-size:38px; margin-bottom:8px;" aria-hidden="true">🔒</div>
+            <h3 style="margin:0 0 6px; font-size:1.15rem; color:var(--plum-900);">Pay Securely</h3>
+            <p style="margin:0; color:var(--ink-500); font-size:0.86rem; line-height:1.5;">
+              You can pay conveniently using UPI apps (GPay, PhonePe, Paytm), Credit/Debit Cards, or NetBanking.
+            </p>
+          </div>
+        </div>
+        <div class="order-summary" id="orderSummary"></div>
+        <div class="order-total-row">
+          <span>Final Payable Amount</span>
+          <strong id="orderTotal">₹0</strong>
+        </div>
+        <button type="button" class="btn primary checkout-submit" id="placeOrderBtn">Pay Now</button>
+        <p style="text-align:center; font-size:0.75rem; color:var(--ink-500); margin-top:12px;">
+          Protected by 256-bit encryption • Instant order confirmation
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Payment SDK & App Scripts -->
+  <script src="pixel-events.js"></script>
+  <script type="module" src="script.js?v=ayoniza20261219"></script>
+  <script type="module" src="auth.js?v=ayoniza20261219"></script>
+</body>
+
+</html>
