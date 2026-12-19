@@ -9,12 +9,9 @@
 import { getApps, initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
-    getFirestore, collection, getDocs, getDoc, addDoc, updateDoc, deleteDoc, doc, serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js";
-import {
     getFirestore, collection, getDocs, getDoc, addDoc, setDoc, updateDoc, deleteDoc, doc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { firebaseConfig } from "./firebase-config.js";
 
 const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -934,7 +931,7 @@ async function loadProducts() {
     if (stock) stock.innerHTML = `<div class="empty">Loading products...</div>`;
 
     try {
-         await loadCategories();
+        await loadCategories();
         const snap = await getDocs(collection(db, "products"));
         products = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
             .sort((a, b) => pName(a).localeCompare(pName(b)));
