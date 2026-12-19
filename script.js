@@ -1,4 +1,3 @@
-
 import { getApps, initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { firebaseConfig } from "./firebase-config.js";
@@ -2893,6 +2892,103 @@ function initApp() {
       return null;
     }
   }
+
+  // ===================================================
+  // DYNAMIC CATEGORIES (Firestore "categories")
+  // Admin se add ki gayi nayi categories yahan apne aap dikhti hain.
+  // ===================================================
+
+  const CATS_KEY = "ayonizaCategoriesV1";
+  const CATS_TTL = 10 * 60 * 1000;
+
+  async function loadDynamicCategories() {
+    let list = null;
+
+    try {
+      const c = JSON.parse(localStorage.getItem(CATS_KEY) || "null");
+      if (c && Array.isArray(c.list) && Date.now() - c.t < CATS_TTL) list = c.list;
+    } catch {}
+
+    if (!list) {
+      try {
+        const { m, db } = await fs();
+        const snap = await m.getDocs(m.collection(db, "categories"));
+        list = snap.docs
+          .map((d) => ({
+            id: d.id,
+            name: String(d.data().name || "").trim(),
+            image: String(d.data().image || "").trim()
+          }))
+          .filter((c) => c.id && c.name);
+        try {
+          localStorage.setItem(CATS_KEY, JSON.stringify({ t: Date.now(), list }));
+        } catch {}
+      } catch (err) {
+        console.warn("Categories load nahi hui:", err);
+        return;
+      }
+    }
+
+    const fresh = list.filter((c) => !LABELS[c.id]);
+    list.forEach((c) => { LABELS[c.id] = c.name; });
+    if (!fresh.length) return;
+
+    // 1) Category page ka title
+    if (isCategoryPage) {
+      const t = $("selectedCategoryTitle");
+      const cur = new URLSearchParams(window.location.search).get("cat") || "all";
+      if (t && LABELS[cur]) t.textContent = LABELS[cur];
+    }
+
+    // 2) Footer "Shop by Category" links
+    document.querySelectorAll(".footer-cat-links").forEach((box) => {
+      fresh.forEach((c) => {
+        if (box.querySelector(`a[href$="cat=${encodeURIComponent(c.id)}"]`)) return;
+        const a = document.createElement("a");
+        a.href = "category.html?cat=" + encodeURIComponent(c.id);
+        a.textContent = c.name;
+        box.appendChild(a);
+      });
+    });
+
+    // 3) Home page tiles (image: category ki image ya uske pehle product ki)
+    const strip = document.querySelector(".collection-strip-track");
+    const grid = $("categoryGrid");
+    if (!strip && !grid) return;
+
+    let prods = [];
+    try { prods = await fetchProducts(); } catch {}
+
+    fresh.forEach((c) => {
+      const first = prods.find((p) => String(p.category || "") === c.id && p.image);
+      const img = c.image || (first && first.image) || "";
+      const href = "category.html?cat=" + encodeURIComponent(c.id);
+
+      if (strip && !strip.querySelector(`a[href$="cat=${encodeURIComponent(c.id)}"]`)) {
+        const a = document.createElement("a");
+        a.className = "collection-tile";
+        a.href = href;
+        a.innerHTML =
+          `<div class="collection-tile-arch">${img ? `<img src="${esc(img)}" alt="${esc(c.name)}" loading="lazy">` : ""}</div>` +
+          `<span class="collection-tile-label">${esc(c.name)} &rarr;</span>`;
+        strip.appendChild(a);
+      }
+
+      if (grid && !grid.querySelector(`a[href$="cat=${encodeURIComponent(c.id)}"]`)) {
+        const a = document.createElement("a");
+        a.className = "category-tile";
+        a.href = href;
+        a.innerHTML =
+          `<div class="category-tile-media">${img ? `<img src="${esc(img)}" alt="${esc(c.name)} Collection" loading="lazy">` : ""}</div>` +
+          `<div class="category-tile-caption"><div class="cat-caption-info">` +
+          `<h3 class="cat-name">${esc(c.name)}</h3><p class="cat-subtitle">Explore the collection</p></div>` +
+          `<span class="cat-action-btn" aria-hidden="true"><span>Explore</span></span></div>`;
+        grid.appendChild(a);
+      }
+    });
+  }
+
+  loadDynamicCategories();
 
   // ===================================================
   // CATEGORY PAGE
