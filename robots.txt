@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /login
+Disallow: /my-orders
+Disallow: /payment-result
+Disallow: /order-success
+
+Sitemap: https://ayoniza.shop/sitemap.xml
