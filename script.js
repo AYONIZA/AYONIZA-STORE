@@ -2598,6 +2598,24 @@ function initApp() {
         cat;
     }
 
+        // SEO: har category ka alag title aur description
+    document.title =
+      (LABELS[cat] || cat) +
+      " Online | Anti-Tarnish Jewellery | AYONIZA";
+
+    let metaDesc =
+      document.querySelector('meta[name="description"]');
+
+    if (!metaDesc) {
+      metaDesc = document.createElement("meta");
+      metaDesc.name = "description";
+      document.head.appendChild(metaDesc);
+    }
+
+    metaDesc.content =
+      "Shop " + (LABELS[cat] || cat) +
+      " at AYONIZA. Anti-tarnish, skin-friendly jewellery with free express shipping across India and extra 10% off on prepaid orders.";
+
     function render() {
 
       if (!grid)
