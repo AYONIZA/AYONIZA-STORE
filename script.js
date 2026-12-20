@@ -2616,6 +2616,19 @@ function initApp() {
       "Shop " + (LABELS[cat] || cat) +
       " at AYONIZA. Anti-tarnish, skin-friendly jewellery with free express shipping across India and extra 10% off on prepaid orders.";
 
+        let canonical =
+      document.querySelector('link[rel="canonical"]');
+
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.rel = "canonical";
+      document.head.appendChild(canonical);
+    }
+
+    canonical.href =
+      "https://ayoniza.shop/category?cat=" +
+      encodeURIComponent(cat);
+    
     function render() {
 
       if (!grid)
