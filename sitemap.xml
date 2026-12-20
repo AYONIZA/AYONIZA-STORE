@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://ayoniza.shop/</loc></url>
-  <url><loc>https://ayoniza.shop/category.html?cat=all</loc></url>
-  <url><loc>https://ayoniza.shop/category.html?cat=earrings</loc></url>
-  <url><loc>https://ayoniza.shop/category.html?cat=necklaces</loc></url>
-  <url><loc>https://ayoniza.shop/category.html?cat=bracelets</loc></url>
-  <url><loc>https://ayoniza.shop/category.html?cat=sets</loc></url>
-  <url><loc>https://ayoniza.shop/category.html?cat=kamarbandh</loc></url>
-  <url><loc>https://ayoniza.shop/category.html?cat=hathphool</loc></url>
-  <url><loc>https://ayoniza.shop/category.html?cat=anklets</loc></url>
-  <url><loc>https://ayoniza.shop/category.html?cat=rings</loc></url>
-  <url><loc>https://ayoniza.shop/return-policy.html</loc></url>
-  <url><loc>https://ayoniza.shop/privacy-policy.html</loc></url>
-  <url><loc>https://ayoniza.shop/terms-and-conditions.html</loc></url>
+  <url><loc>https://ayoniza.shop/category?cat=all</loc></url>
+  <url><loc>https://ayoniza.shop/category?cat=earrings</loc></url>
+  <url><loc>https://ayoniza.shop/category?cat=necklaces</loc></url>
+  <url><loc>https://ayoniza.shop/category?cat=bracelets</loc></url>
+  <url><loc>https://ayoniza.shop/category?cat=sets</loc></url>
+  <url><loc>https://ayoniza.shop/category?cat=kamarbandh</loc></url>
+  <url><loc>https://ayoniza.shop/category?cat=hathphool</loc></url>
+  <url><loc>https://ayoniza.shop/category?cat=anklets</loc></url>
+  <url><loc>https://ayoniza.shop/category?cat=rings</loc></url>
+  <url><loc>https://ayoniza.shop/return-policy</loc></url>
+  <url><loc>https://ayoniza.shop/privacy-policy</loc></url>
+  <url><loc>https://ayoniza.shop/terms-and-conditions</loc></url>
 </urlset>
