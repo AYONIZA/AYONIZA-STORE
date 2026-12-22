@@ -787,6 +787,7 @@
 
 </style>
 
+    <link rel="stylesheet" href="admin-glass.css?v=v5">
 </head>
 
 <body>
@@ -1173,6 +1174,31 @@
     window.scrollTo({top:0,behavior:'smooth'});
   }
   buttons.forEach(b=>b.addEventListener('click',()=>activate(b.dataset.target)));
+})();
+</script>
+<!-- glass-countup -->
+<script>
+/* Stat numbers ginti ki tarah badhte hain (sirf dikhawa, data nahi badalta) */
+(function () {
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  ["totalOrders", "newOrders", "shippedOrders", "deliveredOrders"].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var busy = false;
+    new MutationObserver(function () {
+      if (busy) return;
+      var to = parseInt(el.textContent, 10);
+      if (!isFinite(to) || to <= 0) return;
+      busy = true;
+      var start = performance.now(), dur = 900;
+      (function tick(t) {
+        var p = Math.min(1, (t - start) / dur), e = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(to * e);
+        if (p < 1) requestAnimationFrame(tick);
+        else { el.textContent = to; setTimeout(function () { busy = false; }, 50); }
+      })(start);
+    }).observe(el, { childList: true, characterData: true, subtree: true });
+  });
 })();
 </script>
 </body>
