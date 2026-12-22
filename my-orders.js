@@ -132,20 +132,20 @@ function isPaidOrder(order) {
 
 document.head.insertAdjacentHTML("beforeend", `<style>
 .btn-cancel{background:#fff;color:#b42318;border:1px solid #b42318}
-.btn-cancel:hover{background:#fff1f0}
+.btn-cancel:hover{background:#f4ecdf}
 .btn:disabled{opacity:.6;cursor:not-allowed}
 .cx-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:2000}
 .cx-backdrop.show{display:flex}
 .cx-modal{width:min(460px,100%);background:#fff;border-radius:14px;padding:22px;box-shadow:0 15px 40px rgba(0,0,0,.25)}
-.cx-modal h2{margin:0 0 6px;color:#2D0B18;font-family:'Cormorant Garamond',Georgia,serif}
+.cx-modal h2{margin:0 0 6px;color:#35101a;font-family:'Cormorant Garamond',Georgia,serif}
 .cx-modal p{margin:6px 0;color:#555;font-size:14px;line-height:1.5}
 .cx-modal label{display:block;margin-top:14px;font-weight:600;font-size:14px}
 .cx-modal select,.cx-modal textarea{width:100%;margin-top:7px;padding:11px;border:1px solid #ccc;border-radius:8px;font:inherit;background:#fff}
 .cx-modal textarea{min-height:70px;resize:vertical}
-.cx-note{margin-top:12px;padding:10px 12px;border-radius:8px;background:#f8f3f5;border:1px solid #eadde2;font-size:13px;line-height:1.5}
+.cx-note{margin-top:12px;padding:10px 12px;border-radius:8px;background:#f4ecdf;border:1px solid #dcc7c6;font-size:13px;line-height:1.5}
 .cx-msg{margin-top:12px;padding:10px 12px;border-radius:8px;font-size:14px;font-weight:600}
-.cx-msg.err{background:#fff1f0;color:#9f1c14}
-.cx-msg.ok{background:#e6f7eb;color:#1c6b2b}
+.cx-msg.err{background:#f4ecdf;color:#9f1c14}
+.cx-msg.ok{background:#f4ecdf;color:#1c6b2b}
 .cx-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;flex-wrap:wrap}
 .cx-actions button{border:0;padding:10px 16px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600}
 .cx-back{background:#eee;color:#222}
@@ -334,7 +334,7 @@ function renderCancelledBlock(order) {
     }
 
     return `
-        <div class="message" style="margin-top:18px;color:#9f1c14;background:#fff1f0;">
+        <div class="message" style="margin-top:18px;color:#9f1c14;background:#f4ecdf;">
             <strong>Order Cancelled</strong>
             <br><br>
             Reason: ${escapeHTML(order.cancelReason || "Not provided")}

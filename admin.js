@@ -117,13 +117,13 @@ const patchOrder = (o, fields) =>
 // =====================================================
 
 document.head.insertAdjacentHTML("beforeend", `<style>
-.ord-btn{border:0;padding:11px 16px;border-radius:8px;cursor:pointer;font-weight:600;background:#f2f2f2;color:#222}
+.ord-btn{border:0;padding:11px 16px;border-radius:8px;cursor:pointer;font-weight:600;background:#f4ecdf;color:#222}
 .ord-btn.primary{background:#111;color:#fff}
 .ord-btn:disabled{opacity:.55;cursor:not-allowed}
 .ord-warn{margin:10px 0;padding:10px 12px;border-radius:8px;background:#fff2cc;color:#8a6200;font-size:13px;font-weight:600}
-.ord-info{margin:10px 0;padding:10px 12px;border-radius:8px;background:#f8f3f5;border:1px solid #eadde2;font-size:13px;line-height:1.6}
-.ord-pill{display:inline-block;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#f2f2f2}
-.ord-pill.ok{background:#d9f7df;color:#1c6b2b}.ord-pill.wait{background:#fff2cc;color:#8a6200}.ord-pill.bad{background:#fde4e1;color:#b42318}
+.ord-info{margin:10px 0;padding:10px 12px;border-radius:8px;background:#f4ecdf;border:1px solid #dcc7c6;font-size:13px;line-height:1.6}
+.ord-pill{display:inline-block;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#f4ecdf}
+.ord-pill.ok{background:#d9f7df;color:#1c6b2b}.ord-pill.wait{background:#fff2cc;color:#8a6200}.ord-pill.bad{background:#f4ecdf;color:#b42318}
 .ord-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .modal select{width:100%;margin-top:7px;padding:11px;border:1px solid #ccc;border-radius:7px;font:inherit;background:#fff}
 </style>`);
@@ -1029,7 +1029,7 @@ function flash(id, text, isError = false) {
     if (!el) return;
     el.textContent = text;
     el.hidden = false;
-    el.style.background = isError ? "#fde4e1" : "#f2f7f3";
+    el.style.background = isError ? "#f4ecdf" : "#f4ecdf";
     el.style.color = isError ? "#b42318" : "#1c6b2b";
     clearTimeout(el._t);
     el._t = setTimeout(() => { el.hidden = true; }, 5000);
@@ -1258,13 +1258,13 @@ function renderPhotoGrid() {
       <div style="width:92px;text-align:center">
         <div style="position:relative;width:92px;height:92px">
           <img src="${esc(url)}" alt="Photo ${i + 1}"
-            style="width:100%;height:100%;object-fit:cover;border-radius:8px;border:2px solid ${i === 0 ? "#1c6b2b" : "#ddd"};background:#f5f5f5">
+            style="width:100%;height:100%;object-fit:cover;border-radius:8px;border:2px solid ${i === 0 ? "#1c6b2b" : "#ddd"};background:#f4ecdf">
           ${i === 0 ? `<span style="position:absolute;left:4px;bottom:4px;background:#1c6b2b;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:99px">Main</span>` : ""}
           <button type="button" data-photo-remove="${i}" aria-label="Photo hatayein"
             style="position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;border:0;background:#b42318;color:#fff;cursor:pointer;font-size:13px;line-height:1">×</button>
         </div>
         ${i === 0 ? "" : `<button type="button" data-photo-main="${i}"
-            style="margin-top:5px;border:0;background:#f2f2f2;border-radius:6px;padding:4px 6px;font-size:11px;cursor:pointer">Make main</button>`}
+            style="margin-top:5px;border:0;background:#f4ecdf;border-radius:6px;padding:4px 6px;font-size:11px;cursor:pointer">Make main</button>`}
       </div>`).join("");
 
     const left = MAX_PRODUCT_PHOTOS - list.length;
@@ -2078,24 +2078,24 @@ function injectStyles() {
   s.textContent = `
     #gstManagementSection{max-width:1552px;width:calc(100% - 48px);margin:24px auto;padding:20px;background:#fff;border-radius:14px;box-shadow:0 3px 14px rgba(0,0,0,.07)}
     .gst-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
-    .gst-stat{background:#f8f4f6;padding:15px;border-radius:10px}.gst-stat small{display:block;color:#655d62;margin-bottom:8px}.gst-stat strong{font-size:21px}
+    .gst-stat{background:#f4ecdf;padding:15px;border-radius:10px}.gst-stat small{display:block;color:#735159;margin-bottom:8px}.gst-stat strong{font-size:21px}
     .gst-panel{border:1px solid #eee;border-radius:11px;padding:16px;margin:16px 0}
     .gst-panel h3{margin:0 0 12px}.gst-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
     .gst-form label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700}
     .gst-form input,.gst-form select{padding:10px;border:1px solid #ccc;border-radius:7px;font:inherit;min-width:0}
-    .gst-btn{border:0;background:#241821;color:#fff;border-radius:7px;padding:10px 13px;cursor:pointer;font-weight:600;margin:4px 5px 4px 0}
-    .gst-btn.secondary{background:#f0eaf0;color:#241821}.gst-btn:disabled{opacity:.5;cursor:not-allowed}
-    .gst-note{padding:11px 13px;background:#fff8e6;border:1px solid #f1dfaa;border-radius:8px;font-size:13px;line-height:1.5;margin:12px 0}
-    .gst-ok{background:#effaf1;border-color:#b9e3c2}.gst-error{background:#fff0ef;border-color:#f2c4c0}
+    .gst-btn{border:0;background:#35101a;color:#fff;border-radius:7px;padding:10px 13px;cursor:pointer;font-weight:600;margin:4px 5px 4px 0}
+    .gst-btn.secondary{background:#f4ecdf;color:#35101a}.gst-btn:disabled{opacity:.5;cursor:not-allowed}
+    .gst-note{padding:11px 13px;background:#f4ecdf;border:1px solid #f1dfaa;border-radius:8px;font-size:13px;line-height:1.5;margin:12px 0}
+    .gst-ok{background:#f4ecdf;border-color:#b9e3c2}.gst-error{background:#f4ecdf;border-color:#dcc7c6}
     .gst-table-wrap{overflow:auto}.gst-table{border-collapse:collapse;width:100%;min-width:760px;font-size:13px}
     .gst-table th,.gst-table td{text-align:left;padding:10px;border-bottom:1px solid #eee;vertical-align:top}
-    .gst-table th{background:#faf7f8;white-space:nowrap}
+    .gst-table th{background:#f4ecdf;white-space:nowrap}
     .gst-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
     .gst-inline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     .gst-muted{color:#666;font-size:12px}
     .gst-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
-    .gst-tabs button{border:1px solid #e5dce1;background:#fff;border-radius:8px;padding:9px 12px;cursor:pointer}
-    .gst-tabs button.active{background:#241821;color:#fff}
+    .gst-tabs button{border:1px solid #dcc7c6;background:#fff;border-radius:8px;padding:9px 12px;cursor:pointer}
+    .gst-tabs button.active{background:#35101a;color:#fff}
     .gst-hidden{display:none!important}
     @media(max-width:900px){.gst-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gst-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:600px){#gstManagementSection{width:calc(100% - 20px);padding:13px}.gst-grid,.gst-form{grid-template-columns:1fr}}

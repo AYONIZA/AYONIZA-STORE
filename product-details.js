@@ -82,9 +82,9 @@ function loadProduct() {
 
 function render({ description, highlights, specs, care }) {
     document.head.insertAdjacentHTML("beforeend", `<style>
-    .pd-section{background:#fff;border-top:1px solid #eadde2;padding:40px 0 20px;margin-top:30px}
+    .pd-section{background:#fff;border-top:1px solid #dcc7c6;padding:40px 0 20px;margin-top:30px}
     .pd-wrap{width:min(1000px,92%);margin:0 auto;font-family:var(--font-body,'Karla',sans-serif);color:#222}
-    .pd-wrap h2{margin:0 0 22px;font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(1.6rem,3vw,2.2rem);color:#2D0B18;font-weight:600}
+    .pd-wrap h2{margin:0 0 22px;font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(1.6rem,3vw,2.2rem);color:#35101a;font-weight:600}
     .pd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:30px}
     .pd-block{margin-bottom:26px}
     .pd-block h3{margin:0 0 10px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#C5A059;font-weight:700}
@@ -92,10 +92,10 @@ function render({ description, highlights, specs, care }) {
     .pd-list{list-style:none;margin:0;padding:0;display:grid;gap:9px}
     .pd-list li{position:relative;padding-left:26px;line-height:1.55;font-size:15px}
     .pd-list.check li::before{content:"✓";position:absolute;left:0;top:0;color:#1c6b2b;font-weight:700}
-    .pd-list.dot li::before{content:"";position:absolute;left:8px;top:.62em;width:6px;height:6px;border-radius:50%;background:#8c3b5a}
+    .pd-list.dot li::before{content:"";position:absolute;left:8px;top:.62em;width:6px;height:6px;border-radius:50%;background:#735159}
     .pd-specs{width:100%;border-collapse:collapse;font-size:15px}
-    .pd-specs th,.pd-specs td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #f0e9ec}
-    .pd-specs th{width:42%;color:#6e213e;font-weight:600;background:#faf6f8}
+    .pd-specs th,.pd-specs td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #f4ecdf}
+    .pd-specs th{width:42%;color:#50121f;font-weight:600;background:#f4ecdf}
     </style>`);
 
     const left = [];

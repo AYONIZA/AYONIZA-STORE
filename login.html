@@ -44,27 +44,27 @@ src="https://www.facebook.com/tr?id=1561247919165876&ev=PageView&noscript=1"
 
   <style>
     :root {
-      --bg: #FAF6F2;
+      --bg: #f4ecdf;
       --card-bg: #FFFFFF;
-      --plum-900: #2D0F1B;
-      --plum-800: #421627;
-      --plum-700: #5C2037;
-      --plum-soft: #F6EDF1;
+      --plum-900: #35101a;
+      --plum-800: #50121f;
+      --plum-700: #50121f;
+      --plum-soft: #f4ecdf;
       --gold-dark: #8A6421;
       --gold-main: #C5A059;
-      --gold-light: #F7F1E6;
+      --gold-light: #f4ecdf;
       --gold-line: rgba(197, 160, 89, 0.28);
-      --ink: #261B21;
-      --ink-muted: #7A6973;
-      --line: #E8DEE3;
+      --ink: #35101a;
+      --ink-muted: #735159;
+      --line: #dcc7c6;
       --err: #B3261E;
-      --err-bg: #FDF2F2;
+      --err-bg: #f4ecdf;
       --ok: #197A43;
-      --ok-bg: #EFF9F3;
+      --ok-bg: #f4ecdf;
       --radius-sm: 10px;
       --radius-md: 14px;
       --radius-lg: 24px;
-      --shadow-luxury: 0 25px 70px -15px rgba(45, 15, 27, 0.12), 0 8px 24px -8px rgba(197, 160, 89, 0.08);
+      --shadow-luxury: 0 25px 70px -15px rgba(53,16,26, 0.12), 0 8px 24px -8px rgba(197, 160, 89, 0.08);
       --font-display: "Cormorant Garamond", Georgia, serif;
       --font-body: "Karla", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
@@ -81,7 +81,7 @@ src="https://www.facebook.com/tr?id=1561247919165876&ev=PageView&noscript=1"
       align-items: center;
       justify-content: center;
       padding: clamp(20px, 4vw, 40px);
-      background: radial-gradient(circle at 50% 20%, #FFF9F3 0%, var(--bg) 60%, #F5ECE8 100%);
+      background: radial-gradient(circle at 50% 20%, #f4ecdf 0%, var(--bg) 60%, #f4ecdf 100%);
       color: var(--ink);
       font-family: var(--font-body);
       line-height: 1.5;
@@ -110,7 +110,7 @@ src="https://www.facebook.com/tr?id=1561247919165876&ev=PageView&noscript=1"
       width: 55vw;
       height: 55vw;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(92, 32, 55, 0.05) 0%, transparent 65%);
+      background: radial-gradient(circle, rgba(80,18,31, 0.05) 0%, transparent 65%);
       pointer-events: none;
     }
 
@@ -205,7 +205,7 @@ src="https://www.facebook.com/tr?id=1561247919165876&ev=PageView&noscript=1"
     .tab.active {
       background: #FFFFFF;
       color: var(--plum-900);
-      box-shadow: 0 3px 12px rgba(45, 15, 27, 0.1), 0 1px 3px rgba(0, 0, 0, 0.04);
+      box-shadow: 0 3px 12px rgba(53,16,26, 0.1), 0 1px 3px rgba(0, 0, 0, 0.04);
     }
 
     .tab:hover:not(.active) {
@@ -233,10 +233,10 @@ src="https://www.facebook.com/tr?id=1561247919165876&ev=PageView&noscript=1"
     }
 
     .google:hover {
-      background: #FAF7F8;
-      border-color: #D6C2CC;
+      background: #f4ecdf;
+      border-color: #dcc7c6;
       transform: translateY(-1px);
-      box-shadow: 0 5px 14px rgba(45, 15, 27, 0.07);
+      box-shadow: 0 5px 14px rgba(53,16,26, 0.07);
     }
 
     .google:active {
@@ -297,7 +297,7 @@ src="https://www.facebook.com/tr?id=1561247919165876&ev=PageView&noscript=1"
     .input-icon {
       position: absolute;
       left: 14px;
-      color: #9E8D97;
+      color: #bd96a1;
       pointer-events: none;
       display: flex;
       align-items: center;
@@ -308,7 +308,7 @@ src="https://www.facebook.com/tr?id=1561247919165876&ev=PageView&noscript=1"
     .input-wrapper input {
       width: 100%;
       padding: 11px 40px 11px 42px;
-      background: #FCFAFA;
+      background: #f4ecdf;
       border: 1px solid var(--line);
       border-radius: var(--radius-md);
       font-family: var(--font-body);
@@ -318,7 +318,7 @@ src="https://www.facebook.com/tr?id=1561247919165876&ev=PageView&noscript=1"
     }
 
     .input-wrapper input::placeholder {
-      color: #B5A4AE;
+      color: #bd96a1;
       font-weight: 400;
     }
 
@@ -326,7 +326,7 @@ src="https://www.facebook.com/tr?id=1561247919165876&ev=PageView&noscript=1"
       outline: none;
       background: #FFFFFF;
       border-color: var(--plum-700);
-      box-shadow: 0 0 0 3px rgba(92, 32, 55, 0.12);
+      box-shadow: 0 0 0 3px rgba(80,18,31, 0.12);
     }
 
     .input-wrapper input:focus ~ .input-icon {
@@ -340,7 +340,7 @@ src="https://www.facebook.com/tr?id=1561247919165876&ev=PageView&noscript=1"
       background: none;
       border: none;
       padding: 6px;
-      color: #9E8D97;
+      color: #bd96a1;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -368,7 +368,7 @@ src="https://www.facebook.com/tr?id=1561247919165876&ev=PageView&noscript=1"
       letter-spacing: 0.04em;
       cursor: pointer;
       transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
-      box-shadow: 0 8px 20px -4px rgba(45, 15, 27, 0.35);
+      box-shadow: 0 8px 20px -4px rgba(53,16,26, 0.35);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -378,7 +378,7 @@ src="https://www.facebook.com/tr?id=1561247919165876&ev=PageView&noscript=1"
     .primary:hover:not(:disabled) {
       transform: translateY(-2px);
       background: linear-gradient(135deg, var(--plum-700) 0%, var(--plum-800) 100%);
-      box-shadow: 0 12px 26px -4px rgba(45, 15, 27, 0.45);
+      box-shadow: 0 12px 26px -4px rgba(53,16,26, 0.45);
       border-color: var(--gold-main);
     }
 

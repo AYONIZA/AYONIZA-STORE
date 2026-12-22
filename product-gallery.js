@@ -108,12 +108,12 @@ function waitForMainImage() {
 
 function buildGallery(img, images) {
     document.head.insertAdjacentHTML("beforeend", `<style>
-    .pg-btn{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.88);color:#6e213e;font-size:24px;line-height:1;cursor:pointer;z-index:5;box-shadow:0 2px 10px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;padding:0}
+    .pg-btn{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.88);color:#50121f;font-size:24px;line-height:1;cursor:pointer;z-index:5;box-shadow:0 2px 10px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;padding:0}
     .pg-btn:hover{background:#fff}
     .pg-prev{left:10px}.pg-next{right:10px}
     .pg-dots{position:absolute;left:0;right:0;bottom:12px;display:flex;gap:7px;justify-content:center;z-index:5}
     .pg-dot{width:9px;height:9px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.65);box-shadow:0 0 0 1px rgba(0,0,0,.25);cursor:pointer}
-    .pg-dot.on{background:#8c3b5a;box-shadow:0 0 0 1px #fff}
+    .pg-dot.on{background:#735159;box-shadow:0 0 0 1px #fff}
     .pg-count{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:3px 9px;border-radius:99px;z-index:5}
     </style>`);
 

@@ -496,7 +496,7 @@ function showLoginToast(message) {
     "left:50%;" +
     "bottom:28px;" +
     "transform:translateX(-50%);" +
-    "background:#3a2530;" +
+    "background:#50121f;" +
     "color:white;" +
     "padding:12px 20px;" +
     "border-radius:8px;" +
