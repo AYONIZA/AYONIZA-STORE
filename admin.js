@@ -281,6 +281,79 @@ function cancelMessage(o, reason, refundStatus) {
 }
 
 // =====================================================
+// WHATSAPP (manual: button dabane par WhatsApp khulta hai, message pehle se likha hota hai)
+// =====================================================
+
+// Indian number ko wa.me format (91XXXXXXXXXX) me badalta hai. Galat ho to "" return.
+function waPhone(raw) {
+    const d = String(raw || "").replace(/\D/g, "");
+    const last10 = d.length >= 10 ? d.slice(-10) : "";
+    return /^[6-9]\d{9}$/.test(last10) ? "91" + last10 : "";
+}
+
+// Order ke abhi ke stage ke hisaab se customer ko bhejne wala message
+function whatsappContent(o, stage) {
+    const name = o.customerName || "Customer";
+    const id = o.orderId || o.firebaseId;
+    const awb = o.awb || o.trackingNumber || "";
+    const courier = o.courier || "Fship";
+    const track = TRACK_BASE_URL + encodeURIComponent(id);
+
+    switch (stage) {
+        case "CANCELLED":
+            return {
+                type: "Cancelled",
+                text: cancelMessage(o, o.cancelReason || "Order cancelled", o.refundStatus === "FAILED" ? "NONE" : o.refundStatus)
+            };
+        case "DELIVERED":
+            return {
+                type: "Delivered",
+                text: `AYONIZA Order Delivered ✅\n\nHi ${name},\n\nYour order ${id} has been delivered.\n\n` +
+                    `We hope you love your jewellery! If you have a moment, please share a review on our website.\n\n` +
+                    `Thank you for shopping with AYONIZA.`
+            };
+        case "PICKED_UP":
+        case "IN_TRANSIT":
+            return {
+                type: "Shipped",
+                text: `AYONIZA Order Shipped 🚚\n\nHi ${name},\n\nYour order ${id} is on its way.\n\n` +
+                    `${awb ? `Tracking ID: ${awb}\nCourier: ${courier}\n\n` : ""}Track your order:\n${track}\n\n` +
+                    `Thank you for shopping with AYONIZA.`
+            };
+        case "SHIPMENT_CREATED":
+            return { type: "Confirmed", text: confirmMessage(o, awb, courier) };
+        default:
+            return {
+                type: "Received",
+                text: `AYONIZA Order Received 🎉\n\nHi ${name},\n\nWe have received your order ${id} of ${money(o.total)}.\n\n` +
+                    `We are preparing it and will share the tracking details soon.\n\n` +
+                    `Track your order:\n${track}\n\nThank you for shopping with AYONIZA.`
+            };
+    }
+}
+
+// Click ke andar hi window.open (popup blocker se bachne ke liye), phir record save
+function sendWhatsApp(o, btn) {
+    const phone = waPhone(o.phone || o.mobile);
+    if (!phone) {
+        alert("Is order me customer ka valid 10-digit mobile number nahi hai.");
+        return;
+    }
+
+    const stage = stageOf(o);
+    const { type, text } = whatsappContent(o, stage);
+
+    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+
+    // Record rakho ki kaun sa message kab bheja (background me)
+    patchOrder(o, { whatsappLastType: type, whatsappSentAt: serverTimestamp() })
+        .then(() => {
+            if (btn) btn.textContent = `WhatsApp opened (${type}) ✓`;
+        })
+        .catch((err) => console.error("WhatsApp record save failed:", err));
+}
+
+// =====================================================
 // RENDER ORDERS
 // =====================================================
 
@@ -452,6 +525,10 @@ function createOrderCard(o) {
         <section class="section" style="grid-column:1/-1">
           <h3>Order Action</h3>
           ${actionsFor(o, stage)}
+          <div class="admin-actions">
+            <button class="ord-btn" data-action="whatsapp" ${waPhone(o.phone || o.mobile) ? "" : "disabled title=\"Valid mobile number nahi hai\""}>Send WhatsApp: ${esc(whatsappContent(o, stage).type)}</button>
+            ${o.whatsappSentAt ? `<span class="ord-pill ok">Last sent: ${esc(o.whatsappLastType || "")} • ${fmtDate(o.whatsappSentAt)}</span>` : ""}
+          </div>
           ${o.trackingUrl ? `<div class="ord-info"><strong>Customer tracking link</strong><br><a class="tracking-link" href="${esc(o.trackingUrl)}" target="_blank" rel="noopener">${esc(o.trackingUrl)}</a></div>` : ""}
           ${o.notificationMessage ? `<div class="notification-box"><strong>Customer Message</strong><div>${esc(o.notificationMessage).replace(/\n/g, "<br>")}</div></div>` : ""}
         </section>
@@ -918,6 +995,7 @@ ordersContainer?.addEventListener("click", async (e) => {
             case "markdelivered": await manualStatus(o, "DELIVERED", "Delivered"); break;
             case "retryrefund": await retryRefund(o, btn); break;
             case "refundstatus": await checkRefundStatus(o, btn); break;
+            case "whatsapp": sendWhatsApp(o, btn); break;
         }
     } catch (err) {
         console.error(err);
