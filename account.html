@@ -47,7 +47,7 @@ src="https://www.facebook.com/tr?id=1561247919165876&ev=PageView&noscript=1"
     </script>
 
     <!-- Core Styles -->
-    <link rel="stylesheet" href="style.css?v=7.2">
+    <link rel="stylesheet" href="style.css?v=8.0">
 
     <style>
         /* =================================================
@@ -56,7 +56,7 @@ src="https://www.facebook.com/tr?id=1561247919165876&ev=PageView&noscript=1"
         .account-page {
             min-height: calc(100vh - 120px);
             padding: 50px 20px 90px;
-            background: #f4ecdf;
+            background: #faf7f4;
         }
 
         .account-container {
@@ -81,7 +81,7 @@ src="https://www.facebook.com/tr?id=1561247919165876&ev=PageView&noscript=1"
 
         .account-header h1 {
             margin: 0;
-            color: #35101a;
+            color: #2D0B18;
             font-family: 'Cormorant Garamond', Georgia, serif;
             font-size: clamp(2.2rem, 4vw, 3rem);
             font-weight: 600;
@@ -91,7 +91,7 @@ src="https://www.facebook.com/tr?id=1561247919165876&ev=PageView&noscript=1"
 
         .account-header p.account-desc {
             margin: 10px 0 0;
-            color: #735159;
+            color: #6C5D65;
             font-size: 0.95rem;
             line-height: 1.5;
         }
@@ -101,14 +101,14 @@ src="https://www.facebook.com/tr?id=1561247919165876&ev=PageView&noscript=1"
             background: #ffffff;
             border-radius: 20px;
             padding: 38px 40px;
-            box-shadow: 0 10px 30px rgba(53,16,26, 0.05);
+            box-shadow: 0 10px 30px rgba(45, 11, 24, 0.05);
             border: 1px solid rgba(197, 160, 89, 0.22);
             position: relative;
         }
 
         .account-card-title {
             margin: 0 0 6px;
-            color: #35101a;
+            color: #2D0B18;
             font-family: 'Cormorant Garamond', Georgia, serif;
             font-size: 1.65rem;
             font-weight: 600;
@@ -116,7 +116,7 @@ src="https://www.facebook.com/tr?id=1561247919165876&ev=PageView&noscript=1"
 
         .account-card-subtitle {
             margin: 0 0 28px;
-            color: #735159;
+            color: #7A6973;
             font-size: 0.88rem;
         }
 
@@ -130,13 +130,13 @@ src="https://www.facebook.com/tr?id=1561247919165876&ev=PageView&noscript=1"
             display: block;
             font-size: 0.84rem;
             font-weight: 600;
-            color: #50121f;
+            color: #3C2732;
             letter-spacing: 0.02em;
         }
 
         .account-form label small {
             font-weight: normal;
-            color: #735159;
+            color: #8C7883;
             font-size: 0.76rem;
             margin-left: 4px;
         }
@@ -145,10 +145,10 @@ src="https://www.facebook.com/tr?id=1561247919165876&ev=PageView&noscript=1"
             width: 100%;
             margin-top: 8px;
             padding: 13px 16px;
-            border: 1px solid #dcc7c6;
+            border: 1px solid #E4D8DF;
             border-radius: 10px;
-            background: #f4ecdf;
-            color: #35101a;
+            background: #FCFBFA;
+            color: #2D0B18;
             font-family: inherit;
             font-size: 0.94rem;
             outline: none;
@@ -157,13 +157,13 @@ src="https://www.facebook.com/tr?id=1561247919165876&ev=PageView&noscript=1"
 
         .account-form input:focus {
             background: #ffffff;
-            border-color: #735159;
-            box-shadow: 0 0 0 3px rgba(115,81,89, 0.12);
+            border-color: #8c3b5a;
+            box-shadow: 0 0 0 3px rgba(140, 59, 90, 0.12);
         }
 
         .account-form input[readonly] {
-            background: #f4ecdf;
-            color: #735159;
+            background: #F4F1EE;
+            color: #7D6C76;
             cursor: not-allowed;
             border-color: #E2DBD6;
         }
@@ -197,27 +197,27 @@ src="https://www.facebook.com/tr?id=1561247919165876&ev=PageView&noscript=1"
         }
 
         .save-profile-btn {
-            background: linear-gradient(135deg, #50121f 0%, #50121f 100%);
+            background: linear-gradient(135deg, #3A1021 0%, #581932 100%);
             color: #ffffff;
-            border: 1px solid #50121f;
-            box-shadow: 0 6px 18px rgba(80,18,31, 0.25);
+            border: 1px solid #3A1021;
+            box-shadow: 0 6px 18px rgba(58, 16, 33, 0.25);
         }
 
         .save-profile-btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 24px rgba(80,18,31, 0.35);
-            background: linear-gradient(135deg, #35101a 0%, #50121f 100%);
+            box-shadow: 0 8px 24px rgba(58, 16, 33, 0.35);
+            background: linear-gradient(135deg, #2D0B18 0%, #461327 100%);
         }
 
         .logout-btn {
             background: #ffffff;
-            color: #50121f;
-            border: 1px solid #bd96a1;
+            color: #6E213E;
+            border: 1px solid #D6BFC8;
         }
 
         .logout-btn:hover {
-            background: #f4ecdf;
-            border-color: #50121f;
+            background: #F8EDF1;
+            border-color: #6E213E;
             transform: translateY(-1px);
         }
 
@@ -238,15 +238,15 @@ src="https://www.facebook.com/tr?id=1561247919165876&ev=PageView&noscript=1"
         }
 
         .account-message.success {
-            background: #f4ecdf;
+            background: #ECF8EE;
             color: #1A682F;
             border: 1px solid #B8E4C0;
         }
 
         .account-message.error {
-            background: #f4ecdf;
+            background: #FDF0EE;
             color: #A32218;
-            border: 1px solid #dcc7c6;
+            border: 1px solid #F5C5C0;
         }
 
         /* My Orders Card */
@@ -264,15 +264,15 @@ src="https://www.facebook.com/tr?id=1561247919165876&ev=PageView&noscript=1"
             border: 1px solid rgba(197, 160, 89, 0.28);
             border-radius: 18px;
             text-decoration: none;
-            color: #35101a;
-            box-shadow: 0 8px 24px rgba(53,16,26, 0.04);
+            color: #2D0B18;
+            box-shadow: 0 8px 24px rgba(45, 11, 24, 0.04);
             transition: all 0.25s ease;
         }
 
         .my-orders-card:hover {
             transform: translateY(-3px);
             border-color: #C5A059;
-            box-shadow: 0 12px 32px rgba(53,16,26, 0.09);
+            box-shadow: 0 12px 32px rgba(45, 11, 24, 0.09);
         }
 
         .my-orders-icon {
@@ -282,10 +282,10 @@ src="https://www.facebook.com/tr?id=1561247919165876&ev=PageView&noscript=1"
             align-items: center;
             justify-content: center;
             flex: 0 0 52px;
-            background: #f4ecdf;
-            border: 1px solid rgba(80,18,31, 0.12);
+            background: #F8EDF1;
+            border: 1px solid rgba(110, 33, 62, 0.12);
             border-radius: 14px;
-            color: #50121f;
+            color: #6E213E;
             font-size: 24px;
         }
 
@@ -297,7 +297,7 @@ src="https://www.facebook.com/tr?id=1561247919165876&ev=PageView&noscript=1"
         .my-orders-content strong {
             display: block;
             margin-bottom: 4px;
-            color: #35101a;
+            color: #2D0B18;
             font-family: 'Cormorant Garamond', Georgia, serif;
             font-size: 1.35rem;
             font-weight: 600;
@@ -305,7 +305,7 @@ src="https://www.facebook.com/tr?id=1561247919165876&ev=PageView&noscript=1"
 
         .my-orders-content span {
             display: block;
-            color: #735159;
+            color: #6C5D65;
             font-size: 0.86rem;
             line-height: 1.4;
         }
@@ -319,7 +319,7 @@ src="https://www.facebook.com/tr?id=1561247919165876&ev=PageView&noscript=1"
 
         .my-orders-card:hover .my-orders-arrow {
             transform: translateX(4px);
-            color: #50121f;
+            color: #6E213E;
         }
 
         /* Mobile Adjustments */
