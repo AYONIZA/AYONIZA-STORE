@@ -1,3 +1,4 @@
+
 import { getApps, initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { firebaseConfig } from "./firebase-config.js";
@@ -582,7 +583,7 @@ function initApp() {
           "cart-item";
 
         row.innerHTML = `
-          <img src="${esc(item.image)}" alt="${esc(item.name)}">
+          <img src="${esc(optImg(item.image, 200))}" alt="${esc(item.name)}" width="60" height="60" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${esc(item.image)}'">
 
           <div>
 
@@ -1800,16 +1801,27 @@ function initApp() {
   }
 
   async function cashfreeVerify(orderId) {
-    const res = await fetch(`${RAZORPAY_WORKER_URL}/cashfree/verify-payment`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ orderId })
-    });
+    // Verify idempotent hai, isliye network error par ek baar dobara try karte hain
+    let lastErr = null;
 
-    let data = {};
-    try { data = await res.json(); } catch {}
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const res = await fetchT(`${RAZORPAY_WORKER_URL}/cashfree/verify-payment`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ orderId })
+        }, 20000);
 
-    return { ok: res.ok && data?.success && data?.paymentStatus === "PAID", data };
+        let data = {};
+        try { data = await res.json(); } catch {}
+
+        return { ok: res.ok && data?.success && data?.paymentStatus === "PAID", data };
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+
+    return { ok: false, data: { message: lastErr?.message || "Payment confirm nahi ho paayi." } };
   }
 
   async function startRazorpayPayment() {
@@ -1872,7 +1884,7 @@ function initApp() {
       // ---------------------------------------------
       const idToken = await user.getIdToken();
 
-      const createRes = await fetch(`${RAZORPAY_WORKER_URL}/cashfree/create-order`, {
+      const createRes = await fetchT(`${RAZORPAY_WORKER_URL}/cashfree/create-order`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -1885,7 +1897,7 @@ function initApp() {
           customerPhone: info.mobile,
           customerEmail: user.email || ""
         })
-      });
+      }, 20000);
 
       let orderData = {};
       try {
@@ -2265,9 +2277,13 @@ function initApp() {
       <div class="product-image">
 
         <img
-          src="${esc(image)}"
+          src="${esc(optImg(image, 700))}"
           alt="${esc(name)}"
+          width="700"
+          height="700"
+          loading="lazy"
           decoding="async"
+          onerror="this.onerror=null;this.src='${esc(image)}'"
         >
 
       </div>
@@ -2438,6 +2454,45 @@ function initApp() {
   }
 
   // ===================================================
+  // SPEED + RELIABILITY HELPERS
+  // ===================================================
+
+  // Cloudinary photo ko chhota + modern format (WebP/AVIF) me mangao
+  function optImg(url, w) {
+    const u = String(url || "");
+    if (!/^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(u)) return u;
+    if (/\/upload\/[^/]*(f_auto|q_auto|w_\d+)/.test(u)) return u;
+    return u.replace("/image/upload/", `/image/upload/f_auto,q_auto,w_${w}/`);
+  }
+
+  // fetch jo atke nahi: ms ke baad band ho jata hai
+  async function fetchT(url, opts = {}, ms = 20000) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms);
+    try {
+      return await fetch(url, { ...opts, signal: ctrl.signal });
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        throw new Error("Server se jawab nahi aaya (network slow hai). Please dobara try karein.");
+      }
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  // Product load hote waqt shimmer cards (text "Loading..." ki jagah)
+  function skeletonCards(n = 8) {
+    return Array.from({ length: n }, () =>
+      '<div class="skeleton-card" aria-hidden="true">' +
+      '<div class="sk sk-img"></div>' +
+      '<div class="sk-body"><div class="sk sk-line sk-short"></div>' +
+      '<div class="sk sk-line"></div><div class="sk sk-line sk-mid"></div>' +
+      '<div class="sk sk-btn"></div></div></div>'
+    ).join("");
+  }
+
+  // ===================================================
   // DYNAMIC CATEGORIES (Firestore "categories")
   // Admin se add ki gayi nayi categories yahan apne aap dikhti hain.
   // ===================================================
@@ -2598,37 +2653,6 @@ function initApp() {
         cat;
     }
 
-        // SEO: har category ka alag title aur description
-    document.title =
-      (LABELS[cat] || cat) +
-      " Online | Anti-Tarnish Jewellery | AYONIZA";
-
-    let metaDesc =
-      document.querySelector('meta[name="description"]');
-
-    if (!metaDesc) {
-      metaDesc = document.createElement("meta");
-      metaDesc.name = "description";
-      document.head.appendChild(metaDesc);
-    }
-
-    metaDesc.content =
-      "Shop " + (LABELS[cat] || cat) +
-      " at AYONIZA. Anti-tarnish, skin-friendly jewellery with free express shipping across India and extra 10% off on prepaid orders.";
-
-        let canonical =
-      document.querySelector('link[rel="canonical"]');
-
-    if (!canonical) {
-      canonical = document.createElement("link");
-      canonical.rel = "canonical";
-      document.head.appendChild(canonical);
-    }
-
-    canonical.href =
-      "https://ayoniza.shop/category?cat=" +
-      encodeURIComponent(cat);
-    
     function render() {
 
       if (!grid)
@@ -2778,8 +2802,7 @@ function initApp() {
 
       } else if (grid) {
 
-        grid.innerHTML =
-          '<p class="no-results">Loading products...</p>';
+        grid.innerHTML = skeletonCards(8);
       }
 
       try {
@@ -2835,16 +2858,21 @@ function initApp() {
         params.get("q") ||
         "";
 
+      let searchTimer = 0;
+
       searchInput.addEventListener(
         "input",
         () => {
+          // Har akshar par nahi, typing rukne ke 200ms baad search
+          clearTimeout(searchTimer);
+          searchTimer = setTimeout(() => {
+            query =
+              searchInput.value
+                .trim()
+                .toLowerCase();
 
-          query =
-            searchInput.value
-              .trim()
-              .toLowerCase();
-
-          render();
+            render();
+          }, 200);
         }
       );
     }

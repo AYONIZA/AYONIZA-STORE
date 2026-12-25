@@ -3250,3 +3250,46 @@ nav#primaryNav a:hover::after {
     transform: translateY(0);
   }
 }
+
+/* =====================================================
+   SPEED + SMOOTHNESS (skeleton loaders, page transitions)
+   ===================================================== */
+
+.skeleton-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.sk {
+  background: linear-gradient(90deg, var(--ivory-warm) 25%, #F3EBDB 37%, var(--ivory-warm) 63%);
+  background-size: 400% 100%;
+  animation: skShimmer 1.4s ease infinite;
+}
+
+.sk-img { aspect-ratio: 1 / 1; width: 100%; }
+.sk-body { padding: 16px; display: grid; gap: 10px; }
+.sk-line { height: 12px; border-radius: 6px; }
+.sk-short { width: 35%; }
+.sk-mid { width: 70%; }
+.sk-btn { height: 38px; width: 60%; border-radius: 99px; margin-top: 6px; }
+
+@keyframes skShimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+/* Page badalte waqt smooth transition (Chrome/Edge); baaki browsers me halka fade-in */
+@view-transition { navigation: auto; }
+
+@supports not (view-transition-name: none) {
+  @media (prefers-reduced-motion: no-preference) {
+    body { animation: ayPageIn 0.35s ease-out both; }
+    @keyframes ayPageIn { from { opacity: 0; } to { opacity: 1; } }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk { animation: none; }
+}
