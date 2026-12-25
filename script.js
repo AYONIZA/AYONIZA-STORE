@@ -1,4 +1,3 @@
-
 import { getApps, initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { firebaseConfig } from "./firebase-config.js";
@@ -1873,8 +1872,8 @@ function initApp() {
       return;
     }
 
-    // Cashfree order id = Firestore order doc id (dono same rahenge)
-    const newOrderId = generateOrderId();
+    // Order ID aur price Worker (server) banata hai
+    let knownOrderId = "";
     let paymentStarted = false;
 
     try {
@@ -1891,10 +1890,21 @@ function initApp() {
           Authorization: `Bearer ${idToken}`
         },
         body: JSON.stringify({
-          orderId: newOrderId,
-          amount: total,
-          customerName: info.name,
-          customerPhone: info.mobile,
+          items: checkoutItems.map((item) => ({
+            id: item.id,
+            qty: Number(item.qty) || 1
+          })),
+          customer: {
+            name: info.name,
+            mobile: info.mobile,
+            address: info.address,
+            landmark: info.landmark || "",
+            city: info.city,
+            state: info.state,
+            pin: info.pin,
+            country: info.country || "India"
+          },
+          checkoutSource,
           customerEmail: user.email || ""
         })
       }, 20000);
@@ -1910,7 +1920,17 @@ function initApp() {
         throw new Error(orderData?.message || "Unable to create payment order.");
       }
 
-      const cashfreeOrderId = orderData.cashfreeOrderId || newOrderId;
+      const cashfreeOrderId = orderData.cashfreeOrderId || orderData.orderId;
+      knownOrderId = cashfreeOrderId;
+
+      // Server ne jo price nikaali wo screen ke total se alag ho to payment mat lo
+      if (Math.abs(Number(orderData.total) - total) > 0.01) {
+        resetPayBtn();
+        alert(
+          "Product ki price update ho gayi hai. Please cart refresh karke dobara try karein."
+        );
+        return;
+      }
 
       // ---------------------------------------------
       // PAYMENT DRAFT (page reload ho to support ke liye record)
@@ -1973,54 +1993,18 @@ function initApp() {
 
       const cashfreePaymentId = String(verified.data.cashfreePaymentId || "");
 
-      if (Math.abs(Number(verified.data.amount) - total) > 0.01) {
+      if (Math.abs(Number(verified.data.amount) - Number(orderData.total)) > 0.01) {
         throw new Error("Paid amount order total se match nahi karta.");
       }
 
       // ---------------------------------------------
-      // PAYMENT VERIFIED -> FIREBASE ORDER
+      // PAYMENT VERIFIED -> ORDER SERVER (Worker) ne bana diya
       // ---------------------------------------------
       paymentDraft.cashfreePaymentId = cashfreePaymentId;
       paymentDraft.paymentStatus = "PAID";
       paymentDraft.orderStatus = "PLACED";
       paymentDraft.verifiedAt = Date.now();
       localStorage.setItem(PENDING_PAYMENT_KEY, JSON.stringify(paymentDraft));
-
-      const { m, db } = await fs();
-      const orderRef = m.doc(db, "orders", newOrderId);
-
-      await m.setDoc(orderRef, {
-        orderId: orderRef.id,
-        userId: user.uid,
-        customerName: info.name,
-        email: user.email || "",
-        phone: info.mobile,
-        address: info.address,
-        landmark: info.landmark || "",
-        city: info.city,
-        state: info.state,
-        pincode: info.pin,
-        country: info.country || "India",
-        items: checkoutItems.map((item) => ({
-          productId: item.id || "",
-          productName: item.name || "",
-          price: Number(item.price) || 0,
-          quantity: Number(item.qty) || 1,
-          image: item.image || "",
-          lineTotal: (Number(item.price) || 0) * (Number(item.qty) || 1)
-        })),
-        total,
-        gstIncluded: true,
-        paymentGateway: "CASHFREE",
-        paymentMethod: "CASHFREE",
-        paymentProvider: "CASHFREE",
-        paymentStatus: "PAID",
-        orderStatus: "PLACED",
-        cashfreeOrderId,
-        cashfreePaymentId,
-        checkoutSource,
-        createdAt: m.serverTimestamp()
-      });
 
       // META PIXEL: Purchase
       try {
@@ -2035,7 +2019,7 @@ function initApp() {
               content_ids: checkoutItems.map((i) => String(i.id)),
               num_items: checkoutItems.reduce((s, i) => s + (Number(i.qty) || 1), 0)
             },
-            { eventID: orderRef.id }
+            { eventID: cashfreeOrderId }
           );
         }
       } catch (pixelError) {
@@ -2053,7 +2037,7 @@ function initApp() {
       alert("Payment successful! Your order has been placed.");
 
       window.location.href =
-        `order-success.html?orderId=${encodeURIComponent(orderRef.id)}`;
+        `order-success.html?orderId=${encodeURIComponent(cashfreeOrderId)}`;
 
     } catch (error) {
       console.error("Cashfree payment error:", error);
@@ -2064,7 +2048,7 @@ function initApp() {
         alert(
           "Payment ho sakta hai receive ho gayi ho, lekin order confirm nahi ho paaya.\n\n" +
           "Please AYONIZA support se is Order ID ke saath sampark karein:\n" +
-          newOrderId + "\n\n" + (error?.message || "")
+          (knownOrderId || "-") + "\n\n" + (error?.message || "")
         );
       } else {
         alert(error?.message || "Unable to start payment. Please try again.");
