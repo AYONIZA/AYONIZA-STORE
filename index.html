@@ -56,6 +56,18 @@ src="https://www.facebook.com/tr?id=1561247919165876&ev=PageView&noscript=1"
       } catch (e) {}
     })();
   </script>
+  <!-- index.html mein <head> ke andar, </head> se theek pehle paste karein -->
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#fef8ec">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js');
+    });
+  }
+</script>
+
 </head>
 
 <body>
