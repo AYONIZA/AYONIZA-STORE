@@ -117,13 +117,13 @@ const patchOrder = (o, fields) =>
 // =====================================================
 
 document.head.insertAdjacentHTML("beforeend", `<style>
-.ord-btn{border:0;padding:11px 16px;border-radius:8px;cursor:pointer;font-weight:600;background:#f4ecdf;color:#222}
+.ord-btn{border:0;padding:11px 16px;border-radius:8px;cursor:pointer;font-weight:600;background:#f2f2f2;color:#222}
 .ord-btn.primary{background:#111;color:#fff}
 .ord-btn:disabled{opacity:.55;cursor:not-allowed}
 .ord-warn{margin:10px 0;padding:10px 12px;border-radius:8px;background:#fff2cc;color:#8a6200;font-size:13px;font-weight:600}
-.ord-info{margin:10px 0;padding:10px 12px;border-radius:8px;background:#f4ecdf;border:1px solid #dcc7c6;font-size:13px;line-height:1.6}
-.ord-pill{display:inline-block;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#f4ecdf}
-.ord-pill.ok{background:#d9f7df;color:#1c6b2b}.ord-pill.wait{background:#fff2cc;color:#8a6200}.ord-pill.bad{background:#f4ecdf;color:#b42318}
+.ord-info{margin:10px 0;padding:10px 12px;border-radius:8px;background:#f8f3f5;border:1px solid #eadde2;font-size:13px;line-height:1.6}
+.ord-pill{display:inline-block;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#f2f2f2}
+.ord-pill.ok{background:#d9f7df;color:#1c6b2b}.ord-pill.wait{background:#fff2cc;color:#8a6200}.ord-pill.bad{background:#fde4e1;color:#b42318}
 .ord-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .modal select{width:100%;margin-top:7px;padding:11px;border:1px solid #ccc;border-radius:7px;font:inherit;background:#fff}
 </style>`);
@@ -1029,7 +1029,7 @@ function flash(id, text, isError = false) {
     if (!el) return;
     el.textContent = text;
     el.hidden = false;
-    el.style.background = isError ? "#f4ecdf" : "#f4ecdf";
+    el.style.background = isError ? "#fde4e1" : "#f2f7f3";
     el.style.color = isError ? "#b42318" : "#1c6b2b";
     clearTimeout(el._t);
     el._t = setTimeout(() => { el.hidden = true; }, 5000);
@@ -1258,13 +1258,13 @@ function renderPhotoGrid() {
       <div style="width:92px;text-align:center">
         <div style="position:relative;width:92px;height:92px">
           <img src="${esc(url)}" alt="Photo ${i + 1}"
-            style="width:100%;height:100%;object-fit:cover;border-radius:8px;border:2px solid ${i === 0 ? "#1c6b2b" : "#ddd"};background:#f4ecdf">
+            style="width:100%;height:100%;object-fit:cover;border-radius:8px;border:2px solid ${i === 0 ? "#1c6b2b" : "#ddd"};background:#f5f5f5">
           ${i === 0 ? `<span style="position:absolute;left:4px;bottom:4px;background:#1c6b2b;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:99px">Main</span>` : ""}
           <button type="button" data-photo-remove="${i}" aria-label="Photo hatayein"
             style="position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;border:0;background:#b42318;color:#fff;cursor:pointer;font-size:13px;line-height:1">×</button>
         </div>
         ${i === 0 ? "" : `<button type="button" data-photo-main="${i}"
-            style="margin-top:5px;border:0;background:#f4ecdf;border-radius:6px;padding:4px 6px;font-size:11px;cursor:pointer">Make main</button>`}
+            style="margin-top:5px;border:0;background:#f2f2f2;border-radius:6px;padding:4px 6px;font-size:11px;cursor:pointer">Make main</button>`}
       </div>`).join("");
 
     const left = MAX_PRODUCT_PHOTOS - list.length;
@@ -2078,24 +2078,24 @@ function injectStyles() {
   s.textContent = `
     #gstManagementSection{max-width:1552px;width:calc(100% - 48px);margin:24px auto;padding:20px;background:#fff;border-radius:14px;box-shadow:0 3px 14px rgba(0,0,0,.07)}
     .gst-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
-    .gst-stat{background:#f4ecdf;padding:15px;border-radius:10px}.gst-stat small{display:block;color:#735159;margin-bottom:8px}.gst-stat strong{font-size:21px}
+    .gst-stat{background:#f8f4f6;padding:15px;border-radius:10px}.gst-stat small{display:block;color:#655d62;margin-bottom:8px}.gst-stat strong{font-size:21px}
     .gst-panel{border:1px solid #eee;border-radius:11px;padding:16px;margin:16px 0}
     .gst-panel h3{margin:0 0 12px}.gst-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
     .gst-form label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700}
     .gst-form input,.gst-form select{padding:10px;border:1px solid #ccc;border-radius:7px;font:inherit;min-width:0}
-    .gst-btn{border:0;background:#35101a;color:#fff;border-radius:7px;padding:10px 13px;cursor:pointer;font-weight:600;margin:4px 5px 4px 0}
-    .gst-btn.secondary{background:#f4ecdf;color:#35101a}.gst-btn:disabled{opacity:.5;cursor:not-allowed}
-    .gst-note{padding:11px 13px;background:#f4ecdf;border:1px solid #f1dfaa;border-radius:8px;font-size:13px;line-height:1.5;margin:12px 0}
-    .gst-ok{background:#f4ecdf;border-color:#b9e3c2}.gst-error{background:#f4ecdf;border-color:#dcc7c6}
+    .gst-btn{border:0;background:#241821;color:#fff;border-radius:7px;padding:10px 13px;cursor:pointer;font-weight:600;margin:4px 5px 4px 0}
+    .gst-btn.secondary{background:#f0eaf0;color:#241821}.gst-btn:disabled{opacity:.5;cursor:not-allowed}
+    .gst-note{padding:11px 13px;background:#fff8e6;border:1px solid #f1dfaa;border-radius:8px;font-size:13px;line-height:1.5;margin:12px 0}
+    .gst-ok{background:#effaf1;border-color:#b9e3c2}.gst-error{background:#fff0ef;border-color:#f2c4c0}
     .gst-table-wrap{overflow:auto}.gst-table{border-collapse:collapse;width:100%;min-width:760px;font-size:13px}
     .gst-table th,.gst-table td{text-align:left;padding:10px;border-bottom:1px solid #eee;vertical-align:top}
-    .gst-table th{background:#f4ecdf;white-space:nowrap}
+    .gst-table th{background:#faf7f8;white-space:nowrap}
     .gst-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
     .gst-inline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     .gst-muted{color:#666;font-size:12px}
     .gst-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
-    .gst-tabs button{border:1px solid #dcc7c6;background:#fff;border-radius:8px;padding:9px 12px;cursor:pointer}
-    .gst-tabs button.active{background:#35101a;color:#fff}
+    .gst-tabs button{border:1px solid #e5dce1;background:#fff;border-radius:8px;padding:9px 12px;cursor:pointer}
+    .gst-tabs button.active{background:#241821;color:#fff}
     .gst-hidden{display:none!important}
     @media(max-width:900px){.gst-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gst-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:600px){#gstManagementSection{width:calc(100% - 20px);padding:13px}.gst-grid,.gst-form{grid-template-columns:1fr}}
@@ -3362,4 +3362,566 @@ onAuthStateChanged(auth, user => {
     console.error("GST module load failed:",err);
   }
 });
+})();
+
+// =====================================================
+// PART 6: MONTHLY PROFIT ("Profit" tab)
+// Collections (sab sirf admin ke liye): product_costs, order_costs, expenses, profit_settings
+// Cost price alag collection me hai, kyunki "products" public-readable hai.
+// =====================================================
+
+(function () {
+  const PF = {
+    orders: [], products: [], costs: {}, orderCosts: {}, expenses: [],
+    settings: null, loaded: false
+  };
+
+  const DEFAULTS = {
+    defaultShipping: 0,   // har order par shipping ka average kharcha (₹)
+    packaging: 0,         // har order par packaging (₹)
+    feePct: 2,            // payment gateway fee % (apna actual rate daalein)
+    gstRate: 3,           // jin products par GST rate set nahi
+    exGst: true,          // sales me se GST alag karein
+    feeOnCancelled: true  // cancel hue paid order ki gateway fee bhi kharcha maanein
+  };
+
+  const EXPENSE_CATEGORIES = [
+    "Ads / Marketing", "Packaging", "Photography / Content", "Salary / Labour",
+    "Rent", "Software / Tools", "Travel", "Other"
+  ];
+
+  const pad = (n) => String(n).padStart(2, "0");
+  const mKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+  const todayStr = () => { const d = new Date(); return `${mKey(d)}-${pad(d.getDate())}`; };
+  const r2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+  const rupee = (n) => "₹" + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  const toDate = (v) => {
+    if (!v) return null;
+    if (v.toDate) return v.toDate();
+    if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
+      const [y, m, d] = v.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+    const d = new Date(v);
+    return Number.isNaN(d.getTime()) ? null : d;
+  };
+
+  const paidOrder = (o) => ["PAID", "SUCCESS", "VERIFIED"].includes(String(o.paymentStatus || "").toUpperCase());
+  const cancelledOrder = (o) => String(o.orderStatus || "").toUpperCase() === "CANCELLED";
+
+  const cfg = () => ({ ...DEFAULTS, ...(PF.settings || {}) });
+
+  // CSV me Excel formula injection se bachav
+  const csvCell = (v) => {
+    let s = String(v ?? "");
+    if (typeof v === "string" && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return `"${s.replace(/"/g, '""')}"`;
+  };
+
+  // <calc>
+  function findProduct(item, products) {
+    const id = String(item.productId || item.id || "");
+    const name = String(item.productName || item.name || "");
+    return products.find((p) => p.id === id) ||
+      products.find((p) => String(p.name || p.title || p.productName || "") === name) || null;
+  }
+
+  // Ek order ka hisaab. ctx = { products, costs, orderCosts, c }
+  function calcOrder(o, ctx) {
+    const { products, costs, orderCosts, c } = ctx;
+    const items = Array.isArray(o.items) ? o.items : [];
+    const gross = r2(Number(o.total) || 0);
+    const cancelled = cancelledOrder(o);
+
+    let linesSum = 0, gstRaw = 0, cogs = 0, missing = 0;
+    const missingNames = [];
+
+    items.forEach((it) => {
+      const p = findProduct(it, products);
+      const qty = Math.max(1, Math.floor(Number(it.quantity || it.qty || 1)));
+      const lt = Number(it.lineTotal);
+      const line = Number.isFinite(lt) && lt >= 0 ? lt : Number(it.price || 0) * qty;
+      linesSum += line;
+
+      const itemRate = Number(it.gstRate);
+      const prodRate = p ? Number(p.gstRate) : NaN;
+      const rate = Number.isFinite(itemRate) ? itemRate : (Number.isFinite(prodRate) ? prodRate : Number(c.gstRate));
+
+      if (c.exGst && rate > 0) gstRaw += line - line / (1 + rate / 100);
+
+      const cost = p ? costs[p.id] : undefined;
+      if (cost === undefined || !Number.isFinite(Number(cost))) {
+        missing++;
+        missingNames.push(String(it.productName || it.name || "Product"));
+      } else {
+        cogs += Number(cost) * qty;
+      }
+    });
+
+    // Discount/coupon se order total lines se alag ho to GST usi anupat me
+    const gst = linesSum > 0 ? r2(gstRaw * (gross / linesSum)) : 0;
+
+    const fee = r2(gross * Number(c.feePct || 0) / 100);
+
+    if (cancelled) {
+      // Cancel + refund: sales nahi, maal nahi gaya. Sirf gateway fee doob jati hai.
+      const lost = c.feeOnCancelled ? fee : 0;
+      return {
+        o, cancelled: true, gross, gst: 0, revenue: 0, cogs: 0, shipping: 0, packaging: 0,
+        fee: lost, profit: r2(-lost), missing: 0, missingNames: []
+      };
+    }
+
+    const oc = orderCosts[o.firebaseId];
+    const shipping = oc && Number.isFinite(Number(oc.shippingCost))
+      ? Number(oc.shippingCost)
+      : Number(c.defaultShipping || 0);
+    const packaging = Number(c.packaging || 0);
+    const revenue = r2(gross - gst);
+    cogs = r2(cogs);
+
+    return {
+      o, cancelled: false, gross, gst, revenue, cogs,
+      shipping: r2(shipping), packaging: r2(packaging), fee,
+      profit: r2(revenue - cogs - shipping - packaging - fee),
+      missing, missingNames,
+      shippingIsCustom: !!(oc && Number.isFinite(Number(oc.shippingCost)))
+    };
+  }
+  // </calc>
+
+  // ---------- Styles ----------
+  const style = document.createElement("style");
+  style.textContent = `
+    #profitSection{max-width:1552px;width:calc(100% - 48px);margin:24px auto;padding:20px;background:#fff;border-radius:14px;box-shadow:0 3px 14px rgba(0,0,0,.07)}
+    .pf-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+    .pf-stat{background:#f8f4f6;padding:14px;border-radius:10px}
+    .pf-stat small{display:block;color:#655d62;margin-bottom:6px}
+    .pf-stat strong{font-size:19px}
+    .pf-stat.big{background:#241821;color:#fff}.pf-stat.big small{color:#d9ccd4}
+    .pf-stat.loss{background:#b42318}
+    .pf-panel{border:1px solid #eee;border-radius:11px;padding:16px;margin:16px 0}
+    .pf-panel h3{margin:0 0 12px}
+    .pf-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .pf-form label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700}
+    .pf-form input,.pf-form select,.pf-inp{padding:9px;border:1px solid #ccc;border-radius:7px;font:inherit;min-width:0}
+    .pf-btn{border:0;background:#241821;color:#fff;border-radius:7px;padding:10px 13px;cursor:pointer;font-weight:600;margin:4px 5px 4px 0}
+    .pf-btn.secondary{background:#f0eaf0;color:#241821}
+    .pf-btn:disabled{opacity:.5;cursor:not-allowed}
+    .pf-note{padding:11px 13px;background:#fff8e6;border:1px solid #f1dfaa;border-radius:8px;font-size:13px;line-height:1.5;margin:12px 0}
+    .pf-ok{background:#effaf1;border-color:#b9e3c2}.pf-err{background:#fff0ef;border-color:#f2c4c0}
+    .pf-wrap{overflow:auto}
+    .pf-table{border-collapse:collapse;width:100%;min-width:900px;font-size:13px}
+    .pf-table th,.pf-table td{text-align:left;padding:9px;border-bottom:1px solid #eee;vertical-align:middle}
+    .pf-table th{background:#faf7f8;white-space:nowrap}
+    .pf-table td.num,.pf-table th.num{text-align:right;white-space:nowrap}
+    .pf-pos{color:#1c6b2b;font-weight:700}.pf-neg{color:#b42318;font-weight:700}
+    .pf-muted{color:#666;font-size:12px}
+    .pf-inline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .pf-pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;background:#f2f2f2}
+    .pf-pill.bad{background:#fde4e1;color:#b42318}
+    details.pf-panel>summary{cursor:pointer;font-weight:700;font-size:16px}
+    @media(max-width:900px){.pf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pf-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:600px){#profitSection{width:calc(100% - 20px);padding:13px}.pf-grid,.pf-form{grid-template-columns:1fr}}
+  `;
+  document.head.appendChild(style);
+
+  function notify(message, error = false) {
+    const el = $("pfMessage");
+    if (!el) return;
+    el.textContent = message;
+    el.hidden = false;
+    el.className = "pf-note " + (error ? "pf-err" : "pf-ok");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.hidden = true; }, 6000);
+  }
+
+  // ---------- Tab inject ----------
+  function injectModule() {
+    if ($("profitSection")) return;
+
+    const nav = document.querySelector(".admin-nav");
+    const refresh = $("refreshAdminData");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "profitNavBtn";
+    btn.textContent = "Profit";
+    btn.dataset.target = "profitSection";
+    if (nav) nav.insertBefore(btn, refresh || null);
+
+    const section = document.createElement("section");
+    section.id = "profitSection";
+    section.className = "extra-section admin-view";
+    section.innerHTML = `
+      <h2>Monthly Profit</h2>
+      <p class="pf-muted">Paid orders ke hisaab se. Sales me se GST alag, phir maal ki cost, shipping, gateway fee aur baaki kharche ghata kar net profit.</p>
+      <div id="pfMessage" class="pf-note" hidden></div>
+      <div class="pf-inline">
+        <label>Month <input id="pfMonth" type="month" class="pf-inp"></label>
+        <button type="button" class="pf-btn secondary" id="pfReload">Refresh data</button>
+        <button type="button" class="pf-btn secondary" id="pfExport">Download CSV</button>
+      </div>
+      <div id="pfBody"><p class="pf-muted">Loading...</p></div>
+    `;
+    document.body.appendChild(section);
+
+    $("pfMonth").value = mKey(new Date());
+
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".admin-view").forEach((v) => v.classList.toggle("active", v === section));
+      document.querySelectorAll(".admin-nav [data-target]").forEach((b) => b.classList.toggle("active", b === btn));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      ensureLoaded().catch((err) => notify("Profit data load nahi hua: " + err.message, true));
+    });
+
+    document.querySelectorAll(".admin-nav [data-target]").forEach((b) => {
+      if (b === btn) return;
+      b.addEventListener("click", () => {
+        section.classList.remove("active");
+        btn.classList.remove("active");
+      });
+    });
+
+    $("pfMonth").addEventListener("change", render);
+    $("pfReload").addEventListener("click", () =>
+      loadAll().then(() => notify("Data refresh ho gaya.")).catch((err) => notify(err.message, true)));
+    $("pfExport").addEventListener("click", exportCsv);
+    section.addEventListener("click", onClick);
+    section.addEventListener("submit", onSubmit);
+  }
+
+  // ---------- Data ----------
+  async function safeDocs(name) {
+    try {
+      return (await getDocs(collection(db, name))).docs;
+    } catch (err) {
+      if (err.code === "permission-denied") {
+        throw new Error(`Firestore rules me "${name}" collection ka admin rule add karna baaki hai.`);
+      }
+      throw err;
+    }
+  }
+
+  async function loadAll() {
+    const [oDocs, pDocs, cDocs, ocDocs, eDocs] = await Promise.all([
+      safeDocs("orders"), safeDocs("products"), safeDocs("product_costs"),
+      safeDocs("order_costs"), safeDocs("expenses")
+    ]);
+
+    PF.orders = oDocs.map((d) => ({ firebaseId: d.id, ...d.data() }));
+    PF.products = pDocs.map((d) => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => String(a.name || a.title || "").localeCompare(String(b.name || b.title || "")));
+
+    PF.costs = {};
+    cDocs.forEach((d) => {
+      const v = Number(d.data().costPrice);
+      if (Number.isFinite(v)) PF.costs[d.id] = v;
+    });
+
+    PF.orderCosts = {};
+    ocDocs.forEach((d) => { PF.orderCosts[d.id] = d.data(); });
+
+    PF.expenses = eDocs.map((d) => ({ id: d.id, ...d.data() }));
+
+    try {
+      const s = await getDoc(doc(db, "profit_settings", "profile"));
+      PF.settings = s.exists() ? s.data() : null;
+    } catch (err) {
+      if (err.code === "permission-denied") {
+        throw new Error('Firestore rules me "profit_settings" collection ka admin rule add karna baaki hai.');
+      }
+      throw err;
+    }
+
+    PF.loaded = true;
+    render();
+  }
+
+  async function ensureLoaded() {
+    if (PF.loaded) { render(); return; }
+    await loadAll();
+  }
+
+  // ---------- Report ----------
+  let lastRows = [];
+  let lastExpenses = [];
+  let lastSum = null;
+
+  function currentMonth() {
+    return $("pfMonth").value || mKey(new Date());
+  }
+
+  function render() {
+    const body = $("pfBody");
+    if (!body) return;
+
+    const month = currentMonth();
+    const c = cfg();
+    const ctx = { products: PF.products, costs: PF.costs, orderCosts: PF.orderCosts, c };
+
+    const rows = PF.orders
+      .filter((o) => paidOrder(o))
+      .filter((o) => { const d = toDate(o.createdAt); return d && mKey(d) === month; })
+      .sort((a, b) => (toDate(b.createdAt)?.getTime() || 0) - (toDate(a.createdAt)?.getTime() || 0))
+      .map((o) => calcOrder(o, ctx));
+
+    const exps = PF.expenses
+      .filter((e) => { const d = toDate(e.date); return d && mKey(d) === month; })
+      .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+    const live = rows.filter((r) => !r.cancelled);
+    const sum = {
+      orders: live.length,
+      cancelled: rows.length - live.length,
+      gross: r2(live.reduce((s, r) => s + r.gross, 0)),
+      gst: r2(live.reduce((s, r) => s + r.gst, 0)),
+      revenue: r2(live.reduce((s, r) => s + r.revenue, 0)),
+      cogs: r2(live.reduce((s, r) => s + r.cogs, 0)),
+      shipping: r2(live.reduce((s, r) => s + r.shipping, 0)),
+      packaging: r2(live.reduce((s, r) => s + r.packaging, 0)),
+      fee: r2(live.reduce((s, r) => s + r.fee, 0)),
+      lostFee: r2(rows.filter((r) => r.cancelled).reduce((s, r) => s + r.fee, 0)),
+      missingItems: live.reduce((s, r) => s + r.missing, 0)
+    };
+    sum.orderProfit = r2(rows.reduce((s, r) => s + r.profit, 0));
+    sum.otherExpenses = r2(exps.reduce((s, e) => s + Number(e.amount || 0), 0));
+    sum.net = r2(sum.orderProfit - sum.otherExpenses);
+    sum.margin = sum.revenue > 0 ? r2(sum.net / sum.revenue * 100) : 0;
+
+    lastRows = rows; lastExpenses = exps; lastSum = sum;
+
+    const missingProducts = new Set();
+    live.forEach((r) => r.missingNames.forEach((n) => missingProducts.add(n)));
+
+    const stat = (label, value, cls = "") => `<div class="pf-stat ${cls}"><small>${label}</small><strong>${value}</strong></div>`;
+
+    const orderRows = rows.map((r) => {
+      const o = r.o;
+      const d = toDate(o.createdAt);
+      return `<tr>
+        <td>${esc(o.orderId || o.firebaseId)}${r.cancelled ? ' <span class="pf-pill bad">Cancelled</span>' : ""}${r.missing ? ' <span class="pf-pill bad" title="Cost price missing">cost?</span>' : ""}</td>
+        <td>${d ? d.toLocaleDateString("en-IN") : "—"}</td>
+        <td class="num">${rupee(r.gross)}</td>
+        <td class="num">${rupee(r.gst)}</td>
+        <td class="num">${rupee(r.revenue)}</td>
+        <td class="num">${rupee(r.cogs)}</td>
+        <td class="num">${r.cancelled ? rupee(0) : `<input class="pf-inp" style="width:90px" type="number" min="0" step="0.01" data-ship-input="${esc(o.firebaseId)}" value="${r.shipping}"> <button type="button" class="pf-btn secondary" style="padding:6px 9px" data-save-ship="${esc(o.firebaseId)}">Save</button>`}</td>
+        <td class="num">${rupee(r.fee)}</td>
+        <td class="num ${r.profit >= 0 ? "pf-pos" : "pf-neg"}">${rupee(r.profit)}</td>
+      </tr>`;
+    }).join("");
+
+    const expRows = exps.map((e) => `<tr>
+        <td>${esc(e.date)}</td><td>${esc(e.category || "")}</td><td>${esc(e.note || "")}</td>
+        <td class="num">${rupee(e.amount)}</td>
+        <td><button type="button" class="pf-btn secondary" style="padding:6px 9px" data-del-expense="${esc(e.id)}">Delete</button></td>
+      </tr>`).join("");
+
+    const costRows = PF.products.map((p) => `<tr>
+        <td>${esc(p.name || p.title || p.productName || "Unnamed")}</td>
+        <td class="num">${rupee(p.price)}</td>
+        <td><input class="pf-inp" style="width:110px" type="number" min="0" step="0.01" data-cost-input="${esc(p.id)}" value="${PF.costs[p.id] ?? ""}" placeholder="Cost ₹"></td>
+        <td><button type="button" class="pf-btn secondary" style="padding:6px 9px" data-save-cost="${esc(p.id)}">Save</button></td>
+      </tr>`).join("");
+
+    body.innerHTML = `
+      ${sum.missingItems ? `<div class="pf-note">${sum.missingItems} item(s) ka cost price set nahi hai (${[...missingProducts].slice(0, 5).map(esc).join(", ")}${missingProducts.size > 5 ? "..." : ""}). Unki cost 0 maani gayi hai, isliye profit asli se <b>zyada</b> dikh raha hai. Neeche "Product cost prices" me bharein.</div>` : ""}
+
+      <div class="pf-grid">
+        ${stat("Net profit (is mahine)", rupee(sum.net), "big" + (sum.net < 0 ? " loss" : ""))}
+        ${stat("Profit margin (revenue par)", sum.margin + "%")}
+        ${stat("Orders (paid, active)", sum.orders + (sum.cancelled ? ` <span class="pf-muted">+${sum.cancelled} cancelled</span>` : ""))}
+        ${stat("Gross sales (GST ke saath)", rupee(sum.gross))}
+        ${stat("GST (sales me included)", rupee(sum.gst))}
+        ${stat("Revenue (GST ke bina)", rupee(sum.revenue))}
+        ${stat("Product cost", rupee(sum.cogs))}
+        ${stat("Shipping + packaging", rupee(sum.shipping + sum.packaging))}
+        ${stat("Gateway fee", rupee(sum.fee + sum.lostFee))}
+        ${stat("Baaki kharche", rupee(sum.otherExpenses))}
+        ${stat("Orders se profit", rupee(sum.orderProfit))}
+      </div>
+
+      <p class="pf-muted">Net profit = Revenue − Product cost − Shipping − Packaging − Gateway fee − Baaki kharche. Ye aapke GST filing ka hisaab nahi hai; GST Management tab alag hai.</p>
+
+      <div class="pf-panel">
+        <h3>Orders ka hisaab</h3>
+        <div class="pf-wrap">${rows.length ? `<table class="pf-table"><thead><tr><th>Order</th><th>Date</th><th class="num">Sales</th><th class="num">GST</th><th class="num">Revenue</th><th class="num">Cost</th><th class="num">Shipping</th><th class="num">Gateway fee</th><th class="num">Profit</th></tr></thead><tbody>${orderRows}</tbody></table>` : "<p>Is mahine koi paid order nahi hai.</p>"}</div>
+        <p class="pf-muted">Shipping ka asli kharcha FShip se dekh kar yahan order-wise save kar sakte ho. Khali chhodne par Settings wala average lagta hai.</p>
+      </div>
+
+      <div class="pf-panel">
+        <h3>Baaki kharche (ads, rent, salary, etc.)</h3>
+        <form id="pfExpenseForm" class="pf-form">
+          <label>Date<input id="pfExpDate" type="date" required class="pf-inp" value="${todayStr()}"></label>
+          <label>Category<select id="pfExpCat" class="pf-inp">${EXPENSE_CATEGORIES.map((x) => `<option>${esc(x)}</option>`).join("")}</select></label>
+          <label>Amount (₹)<input id="pfExpAmt" type="number" min="0.01" step="0.01" required class="pf-inp"></label>
+          <label style="grid-column:1/-1">Note (optional)<input id="pfExpNote" maxlength="120" class="pf-inp"></label>
+          <div class="pf-inline"><button class="pf-btn" type="submit">Add expense</button></div>
+        </form>
+        <div class="pf-wrap" style="margin-top:12px">${exps.length ? `<table class="pf-table" style="min-width:600px"><thead><tr><th>Date</th><th>Category</th><th>Note</th><th class="num">Amount</th><th></th></tr></thead><tbody>${expRows}</tbody></table>` : '<p class="pf-muted">Is mahine koi kharcha add nahi hua.</p>'}</div>
+      </div>
+
+      <details class="pf-panel" ${sum.missingItems ? "open" : ""}>
+        <summary>Product cost prices (maal ki kharid keemat)</summary>
+        <p class="pf-muted">Ye sirf admin ko dikhta hai, customers ko nahi.</p>
+        <div class="pf-wrap"><table class="pf-table" style="min-width:560px"><thead><tr><th>Product</th><th class="num">Selling price</th><th>Cost price (₹ per piece)</th><th></th></tr></thead><tbody>${costRows}</tbody></table></div>
+      </details>
+
+      <details class="pf-panel">
+        <summary>Settings</summary>
+        <form id="pfSettingsForm" class="pf-form" style="margin-top:12px">
+          <label>Average shipping per order (₹)<input id="pfSetShip" type="number" min="0" step="0.01" class="pf-inp" value="${c.defaultShipping}"></label>
+          <label>Packaging per order (₹)<input id="pfSetPack" type="number" min="0" step="0.01" class="pf-inp" value="${c.packaging}"></label>
+          <label>Payment gateway fee (%)<input id="pfSetFee" type="number" min="0" max="10" step="0.01" class="pf-inp" value="${c.feePct}"></label>
+          <label>Default GST rate (%) (jin products par set nahi)<input id="pfSetGst" type="number" min="0" max="40" step="0.01" class="pf-inp" value="${c.gstRate}"></label>
+          <label>Sales me se GST alag karein?
+            <select id="pfSetEx" class="pf-inp"><option value="yes" ${c.exGst ? "selected" : ""}>Haan (prices GST-inclusive)</option><option value="no" ${c.exGst ? "" : "selected"}>Nahi</option></select>
+          </label>
+          <label>Cancel order ki gateway fee kharcha maane?
+            <select id="pfSetCxl" class="pf-inp"><option value="yes" ${c.feeOnCancelled ? "selected" : ""}>Haan</option><option value="no" ${c.feeOnCancelled ? "" : "selected"}>Nahi</option></select>
+          </label>
+          <div class="pf-inline"><button class="pf-btn" type="submit">Save settings</button></div>
+        </form>
+        <p class="pf-muted">Gateway fee ka sahi % Cashfree dashboard / invoice se dekh kar daalein. GST products ka rate "GST Management → Product Tax Mapping" se aata hai.</p>
+      </details>
+    `;
+  }
+
+  // ---------- Actions ----------
+  async function onSubmit(e) {
+    e.preventDefault();
+
+    try {
+      if (e.target.id === "pfExpenseForm") {
+        const amount = r2(Number($("pfExpAmt").value));
+        const date = $("pfExpDate").value;
+        if (!date || !(amount > 0)) throw new Error("Date aur valid amount daalein.");
+
+        const rec = {
+          date, amount,
+          category: $("pfExpCat").value,
+          note: $("pfExpNote").value.trim().slice(0, 120),
+          createdAt: serverTimestamp()
+        };
+        const ref = await addDoc(collection(db, "expenses"), rec);
+        PF.expenses.push({ id: ref.id, ...rec });
+        render();
+        notify("Kharcha add ho gaya.");
+      }
+
+      if (e.target.id === "pfSettingsForm") {
+        const data = {
+          defaultShipping: Math.max(0, Number($("pfSetShip").value) || 0),
+          packaging: Math.max(0, Number($("pfSetPack").value) || 0),
+          feePct: Math.max(0, Number($("pfSetFee").value) || 0),
+          gstRate: Math.max(0, Number($("pfSetGst").value) || 0),
+          exGst: $("pfSetEx").value === "yes",
+          feeOnCancelled: $("pfSetCxl").value === "yes",
+          updatedAt: serverTimestamp()
+        };
+        await setDoc(doc(db, "profit_settings", "profile"), data, { merge: true });
+        PF.settings = { ...(PF.settings || {}), ...data };
+        render();
+        notify("Settings save ho gayi.");
+      }
+    } catch (err) {
+      notify(err.message, true);
+    }
+  }
+
+  async function onClick(e) {
+    const ship = e.target.closest("[data-save-ship]");
+    const cost = e.target.closest("[data-save-cost]");
+    const del = e.target.closest("[data-del-expense]");
+
+    try {
+      if (ship) {
+        const id = ship.dataset.saveShip;
+        const input = document.querySelector(`[data-ship-input="${CSS.escape(id)}"]`);
+        const v = Number(input.value);
+        if (!Number.isFinite(v) || v < 0) throw new Error("Valid shipping amount daalein.");
+
+        ship.disabled = true;
+        await setDoc(doc(db, "order_costs", id), { shippingCost: r2(v), updatedAt: serverTimestamp() }, { merge: true });
+        PF.orderCosts[id] = { ...(PF.orderCosts[id] || {}), shippingCost: r2(v) };
+        render();
+        notify("Shipping cost save ho gayi.");
+      }
+
+      if (cost) {
+        const id = cost.dataset.saveCost;
+        const input = document.querySelector(`[data-cost-input="${CSS.escape(id)}"]`);
+        const v = Number(input.value);
+        if (input.value === "" || !Number.isFinite(v) || v < 0) throw new Error("Valid cost price daalein.");
+
+        cost.disabled = true;
+        await setDoc(doc(db, "product_costs", id), { costPrice: r2(v), updatedAt: serverTimestamp() }, { merge: true });
+        PF.costs[id] = r2(v);
+        render();
+        notify("Cost price save ho gayi.");
+      }
+
+      if (del) {
+        if (!confirm("Is kharche ko delete karna hai?")) return;
+        del.disabled = true;
+        await deleteDoc(doc(db, "expenses", del.dataset.delExpense));
+        PF.expenses = PF.expenses.filter((x) => x.id !== del.dataset.delExpense);
+        render();
+        notify("Kharcha delete ho gaya.");
+      }
+    } catch (err) {
+      notify(err.message, true);
+      if (ship) ship.disabled = false;
+      if (cost) cost.disabled = false;
+    }
+  }
+
+  function exportCsv() {
+    if (!lastSum) { notify("Pehle data load hone dein.", true); return; }
+    const month = currentMonth();
+
+    const rows = [
+      ["Month", month],
+      ["Orders (paid, active)", lastSum.orders],
+      ["Gross sales", lastSum.gross],
+      ["GST included", lastSum.gst],
+      ["Revenue (ex-GST)", lastSum.revenue],
+      ["Product cost", lastSum.cogs],
+      ["Shipping", lastSum.shipping],
+      ["Packaging", lastSum.packaging],
+      ["Gateway fee", r2(lastSum.fee + lastSum.lostFee)],
+      ["Other expenses", lastSum.otherExpenses],
+      ["Net profit", lastSum.net],
+      ["Margin % (on revenue)", lastSum.margin],
+      [],
+      ["Order", "Date", "Status", "Sales", "GST", "Revenue", "Cost", "Shipping", "Packaging", "Gateway fee", "Profit"]
+    ];
+
+    lastRows.forEach((r) => {
+      const d = toDate(r.o.createdAt);
+      rows.push([
+        r.o.orderId || r.o.firebaseId, d ? d.toLocaleDateString("en-IN") : "",
+        r.cancelled ? "CANCELLED" : "ACTIVE", r.gross, r.gst, r.revenue, r.cogs,
+        r.shipping, r.packaging, r.fee, r.profit
+      ]);
+    });
+
+    rows.push([], ["Expense date", "Category", "Note", "Amount"]);
+    lastExpenses.forEach((x) => rows.push([x.date, x.category, x.note || "", x.amount]));
+
+    const csv = rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `AYONIZA_Profit_${month}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  onAuthStateChanged(auth, (user) => {
+    if (!user || !ADMIN_UIDS.includes(user.uid)) return;
+    try { injectModule(); } catch (err) { console.error("Profit module load failed:", err); }
+  });
 })();
